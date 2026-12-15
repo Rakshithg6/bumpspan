@@ -1,0 +1,31 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+upgraderadar-report.json
+.DS_Store
+
+# Local secrets and databases never belong in git.
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+
+# Unrelated local projects and tool output.
+/src/Default Project/
+web/dev-test.log
+web/*.log
+
+# Generated reports and screenshots from local runs.
+/demo-report.json
+/rules.json
+/prod-*.png
+/risk-crop.png
+/.edge-prod/
+/.codesight/
+
+# The website needs the compiled scanner that is vendored for Azure.
+!web/vendor/upgraderadar/dist/
+!web/vendor/upgraderadar/dist/**
+web/.next/

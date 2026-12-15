@@ -1,0 +1,179 @@
+// UpgradeRadar data model.
+// SQLite is the zero setup default. Every field uses portable types, so the
+// same schema can move to PostgreSQL by changing the datasource provider.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(cuid())
+  githubId    Int      @unique
+  login       String   @unique
+  name        String?
+  email       String?
+  avatarUrl   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  sessions    AuthSession[]
+  repositories Repository[]
+  reports     Report[]
+  tokens      ApiToken[]
+  submissions RuleSubmission[]
+}
+
+model AuthSession {
+  id        String   @id
+  userId    String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  userAgent String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Visitor {
+  id         String   @id
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @updatedAt
+
+  reports Report[]
+}
+
+model Repository {
+  id            String   @id @default(cuid())
+  owner         String
+  name          String
+  fullName      String   @unique
+  defaultBranch String?
+  lastCommit    String?
+  userId        String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user   User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  reports Report[]
+
+  @@index([userId])
+}
+
+model Report {
+  id                String   @id @default(cuid())
+  slug              String   @unique
+  source            String   @default("UPLOAD")
+  visibility        String   @default("unlisted")
+  repoId            String?
+  userId            String?
+  visitorId         String?
+  repoFullName      String
+  branch            String?
+  commit            String?
+  upgradeFrom       Int?
+  upgradeTo         Int      @default(18)
+  schemaVersion     String   @default("1.0")
+  toolName          String
+  toolVersion       String
+  generatedAt       DateTime
+  filesScanned      Int
+  filesSkipped      Int      @default(0)
+  parseErrors       Int      @default(0)
+  findingsCount     Int
+  breaking          Int      @default(0)
+  deprecation       Int      @default(0)
+  behavior          Int      @default(0)
+  filesWithBreaking Int      @default(0)
+  estimatedMinutes  Int      @default(0)
+  effortScore       Int      @default(0)
+  payload           String
+  warnings          String   @default("[]")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  repo     Repository? @relation(fields: [repoId], references: [id], onDelete: SetNull)
+  user     User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  visitor  Visitor?    @relation(fields: [visitorId], references: [id], onDelete: SetNull)
+  findings Finding[]
+
+  @@index([createdAt])
+  @@index([visibility, createdAt])
+  @@index([userId])
+  @@index([visitorId])
+  @@index([repoFullName])
+}
+
+model Finding {
+  id           String   @id @default(cuid())
+  reportId     String
+  findingId    String
+  ruleId       String
+  ruleTitle    String
+  severity     String
+  category     String
+  confidence   String
+  package      String
+  file         String
+  line         Int
+  column       Int
+  endLine      Int
+  endColumn    Int
+  snippet      String
+  code         String
+  message      String
+  why          String
+  fix          String
+  effortMinutes Int
+  autofixable  Boolean  @default(false)
+  docsUrl      String
+  status       String   @default("open")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@unique([reportId, findingId])
+  @@index([reportId, severity])
+  @@index([ruleId])
+}
+
+model ApiToken {
+  id         String    @id @default(cuid())
+  userId     String
+  name       String
+  prefix     String    @unique
+  tokenHash  String    @unique
+  lastUsedAt DateTime?
+  expiresAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model RuleSubmission {
+  id          String   @id @default(cuid())
+  userId      String?
+  title       String
+  package     String
+  severity    String
+  summary     String
+  description String
+  example     String
+  docsUrl     String?
+  status      String   @default("pending")
+  createdAt   DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([userId])
+}

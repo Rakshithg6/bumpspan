@@ -1,0 +1,20 @@
+{
+  "name": "demo-app",
+  "private": true,
+  "version": "0.1.0",
+  "browserslist": [
+    "> 0.5%",
+    "ie 11"
+  ],
+  "dependencies": {
+    "react": "^17.0.2",
+    "react-dom": "^17.0.2",
+    "react-redux": "^7.2.6",
+    "enzyme": "^3.11.0",
+    "@testing-library/react": "^12.1.5"
+  },
+  "devDependencies": {
+    "@types/react": "^17.0.39",
+    "@types/react-dom": "^17.0.11"
+  }
+}

@@ -1,0 +1,12 @@
+▲ Next.js 16.4.6 (Turbopack)
+- Local:         http://localhost:3500
+- Network:       http://100.93.138.122:3500
+- Environments: .env
+✓ Ready in 1241ms
+✓ Running next.config.ts took 48ms
+- Experiments (use with caution):
+  · serverActions
+
+ GET /api/health 200 in 194ms (next.js: 147ms, application-code: 48ms)
+○ Compiling /r/[slug] ...
+ GET /r/demo 200 in 2.2s (next.js: 1882ms, application-code: 337ms)

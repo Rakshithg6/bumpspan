@@ -1,0 +1,43 @@
+{
+  "name": "upgraderadar",
+  "version": "0.1.0",
+  "description": "Find exactly which files and lines break when you upgrade React. Scanner and CLI engine for UpgradeRadar.",
+  "type": "module",
+  "bin": {
+    "upgraderadar": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/cli.ts",
+    "test": "tsx --test test/scanner.test.ts test/report.test.ts test/languages.test.ts",
+    "scan:fixture": "tsx src/cli.ts scan test/fixtures/demo-app --format pretty",
+    "scan:fixture:json": "tsx src/cli.ts scan test/fixtures/demo-app --format json --out upgraderadar-report.json"
+  },
+  "keywords": [
+    "react",
+    "upgrade",
+    "codemod",
+    "breaking-changes",
+    "static-analysis",
+    "react-18"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "typescript": "^5.7.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2"
+  }
+}

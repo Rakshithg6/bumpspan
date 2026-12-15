@@ -1,0 +1,5 @@
+Django==3.2.18
+pydantic==1.10.13
+numpy==1.26.4
+Flask==2.2.5
+SQLAlchemy==1.4.52

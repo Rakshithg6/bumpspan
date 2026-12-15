@@ -1,0 +1,837 @@
+{
+  "schemaVersion": "1.0",
+  "tool": {
+    "name": "upgraderadar",
+    "version": "0.1.0"
+  },
+  "generatedAt": "2026-11-21T01:09:46.542Z",
+  "repo": {
+    "root": ".",
+    "name": "demo-app",
+    "filesScanned": 10,
+    "filesSkipped": 0,
+    "parseErrors": 0
+  },
+  "upgrade": {
+    "package": "react",
+    "fromMajor": 17,
+    "toMajor": 18,
+    "fromVersion": "^17.0.2",
+    "toVersion": "18.x"
+  },
+  "summary": {
+    "findings": 21,
+    "filesWithFindings": 10,
+    "filesWithBreaking": 4,
+    "breaking": 8,
+    "deprecation": 8,
+    "behavior": 5,
+    "estimatedMinutes": 800,
+    "effortScore": 68,
+    "byRule": [
+      {
+        "ruleId": "compat/react-redux-react18",
+        "title": "react-redux 8 is required for React 18",
+        "severity": "breaking",
+        "count": 1,
+        "effortMinutes": 90
+      },
+      {
+        "ruleId": "compat/enzyme-react18",
+        "title": "Enzyme has no official React 18 adapter",
+        "severity": "breaking",
+        "count": 1,
+        "effortMinutes": 240
+      },
+      {
+        "ruleId": "compat/testing-library-react18",
+        "title": "@testing-library/react 13.1+ is required for React 18",
+        "severity": "breaking",
+        "count": 1,
+        "effortMinutes": 45
+      },
+      {
+        "ruleId": "compat/types-react18",
+        "title": "@types/react must move to 18 with React",
+        "severity": "breaking",
+        "count": 1,
+        "effortMinutes": 15
+      },
+      {
+        "ruleId": "react18/fc-implicit-children",
+        "title": "React.FC no longer adds children to props",
+        "severity": "breaking",
+        "count": 1,
+        "effortMinutes": 15
+      },
+      {
+        "ruleId": "react18/legacy-render",
+        "title": "ReactDOM.render is replaced by createRoot",
+        "severity": "breaking",
+        "count": 1,
+        "effortMinutes": 20
+      },
+      {
+        "ruleId": "react18/legacy-hydrate",
+        "title": "ReactDOM.hydrate is replaced by hydrateRoot",
+        "severity": "breaking",
+        "count": 1,
+        "effortMinutes": 20
+      },
+      {
+        "ruleId": "react18/unmount-component-at-node",
+        "title": "unmountComponentAtNode is replaced by root.unmount()",
+        "severity": "breaking",
+        "count": 1,
+        "effortMinutes": 15
+      },
+      {
+        "ruleId": "react18/legacy-react-types",
+        "title": "Deprecated React types: ReactChild, ReactNodeArray, ReactText",
+        "severity": "deprecation",
+        "count": 3,
+        "effortMinutes": 18
+      },
+      {
+        "ruleId": "react18/act-from-test-utils",
+        "title": "act moved from react-dom/test-utils to react",
+        "severity": "deprecation",
+        "count": 1,
+        "effortMinutes": 5
+      },
+      {
+        "ruleId": "react18/function-default-props",
+        "title": "defaultProps on function components is deprecated",
+        "severity": "deprecation",
+        "count": 1,
+        "effortMinutes": 10
+      },
+      {
+        "ruleId": "react18/find-dom-node",
+        "title": "findDOMNode is deprecated in React 18",
+        "severity": "deprecation",
+        "count": 1,
+        "effortMinutes": 20
+      },
+      {
+        "ruleId": "react18/node-stream",
+        "title": "renderToNodeStream is deprecated in React 18",
+        "severity": "deprecation",
+        "count": 1,
+        "effortMinutes": 30
+      },
+      {
+        "ruleId": "react18/static-node-stream",
+        "title": "renderToStaticNodeStream is deprecated in React 18",
+        "severity": "deprecation",
+        "count": 1,
+        "effortMinutes": 30
+      },
+      {
+        "ruleId": "react18/effect-missing-cleanup",
+        "title": "Effect subscribes or starts a timer without cleanup",
+        "severity": "behavior",
+        "count": 2,
+        "effortMinutes": 21
+      },
+      {
+        "ruleId": "compat/browserslist-ie11",
+        "title": "React 18 dropped Internet Explorer 11",
+        "severity": "behavior",
+        "count": 1,
+        "effortMinutes": 60
+      },
+      {
+        "ruleId": "react18/automatic-batching",
+        "title": "Multiple state updates in a timeout or promise are now batched",
+        "severity": "behavior",
+        "count": 1,
+        "effortMinutes": 10
+      },
+      {
+        "ruleId": "react18/onscroll-bubbling",
+        "title": "onScroll no longer bubbles in React 18",
+        "severity": "behavior",
+        "count": 1,
+        "effortMinutes": 20
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "fdbcff6b030a",
+      "ruleId": "compat/react-redux-react18",
+      "ruleTitle": "react-redux 8 is required for React 18",
+      "severity": "breaking",
+      "category": "compat",
+      "confidence": "high",
+      "package": "react-redux",
+      "file": "package.json",
+      "line": 12,
+      "column": 5,
+      "endLine": 12,
+      "endColumn": 29,
+      "snippet": "\"react-redux\": \"^7.2.6\",",
+      "code": "\"react-redux\": \"^7.2.6\",",
+      "message": "react-redux 7 does not support React 18's concurrent rendering.",
+      "why": "react-redux 8 rebuilt subscriptions on useSyncExternalStore. Version 7 can serve stale state when React interrupts a render, producing tearing that is hard to reproduce in tests.",
+      "fix": {
+        "description": "Upgrade react-redux to 8.x before or together with React 18.",
+        "before": "\"react-redux\": \"^7.2.6\",",
+        "after": "\"react-redux\": \"^8.1.0\""
+      },
+      "effortMinutes": 90,
+      "autofixable": false,
+      "docsUrl": "https://react-redux.js.org/api/hooks"
+    },
+    {
+      "id": "da9a4feec16c",
+      "ruleId": "compat/enzyme-react18",
+      "ruleTitle": "Enzyme has no official React 18 adapter",
+      "severity": "breaking",
+      "category": "compat",
+      "confidence": "high",
+      "package": "enzyme",
+      "file": "package.json",
+      "line": 13,
+      "column": 5,
+      "endLine": 13,
+      "endColumn": 25,
+      "snippet": "\"enzyme\": \"^3.11.0\",",
+      "code": "\"enzyme\": \"^3.11.0\",",
+      "message": "Enzyme is not compatible with React 18.",
+      "why": "The official enzyme-adapter-react-17 is the last adapter. React 18's createRoot changes how test renderers mount components, so Enzyme tests either fail or miss updates. This is usually the largest single line item in a React 18 upgrade.",
+      "fix": {
+        "description": "Migrate the affected tests to @testing-library/react, or budget for a community React 18 adapter.",
+        "before": "\"enzyme\": \"^3.11.0\",",
+        "after": "\"@testing-library/react\": \"^13.1.0\"",
+        "note": "Keep this finding open until the test suite passes on createRoot."
+      },
+      "effortMinutes": 240,
+      "autofixable": false,
+      "docsUrl": "https://enzymejs.github.io/enzyme/"
+    },
+    {
+      "id": "b0f4a9269536",
+      "ruleId": "compat/testing-library-react18",
+      "ruleTitle": "@testing-library/react 13.1+ is required for React 18",
+      "severity": "breaking",
+      "category": "compat",
+      "confidence": "high",
+      "package": "@testing-library/react",
+      "file": "package.json",
+      "line": 14,
+      "column": 5,
+      "endLine": 14,
+      "endColumn": 40,
+      "snippet": "\"@testing-library/react\": \"^12.1.5\"",
+      "code": "\"@testing-library/react\": \"^12.1.5\"",
+      "message": "@testing-library/react 13.1 or newer is required for React 18.",
+      "why": "Earlier versions use ReactDOM.render internally, so tests still exercise the legacy root and fail against createRoot-based code.",
+      "fix": {
+        "description": "Upgrade to @testing-library/react 13.1+.",
+        "before": "\"@testing-library/react\": \"^12.1.5\"",
+        "after": "\"@testing-library/react\": \"^13.1.0\""
+      },
+      "effortMinutes": 45,
+      "autofixable": false,
+      "docsUrl": "https://testing-library.com/docs/react-testing-library/intro/"
+    },
+    {
+      "id": "930e794bff83",
+      "ruleId": "compat/types-react18",
+      "ruleTitle": "@types/react must move to 18 with React",
+      "severity": "breaking",
+      "category": "compat",
+      "confidence": "high",
+      "package": "@types/react",
+      "file": "package.json",
+      "line": 17,
+      "column": 5,
+      "endLine": 17,
+      "endColumn": 32,
+      "snippet": "\"@types/react\": \"^17.0.39\",",
+      "code": "\"@types/react\": \"^17.0.39\",",
+      "message": "@types/react is on 17 while the runtime moves to 18.",
+      "why": "The React 18 type definitions changed createRoot, StrictMode and children handling. Keeping types at 17 hides errors until the runtime and types are finally aligned.",
+      "fix": {
+        "description": "Upgrade @types/react and @types/react-dom alongside react and react-dom.",
+        "before": "\"@types/react\": \"^17.0.39\",",
+        "after": "\"@types/react\": \"^18.3.0\""
+      },
+      "effortMinutes": 15,
+      "autofixable": false,
+      "docsUrl": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react"
+    },
+    {
+      "id": "8ac67562c081",
+      "ruleId": "react18/fc-implicit-children",
+      "ruleTitle": "React.FC no longer adds children to props",
+      "severity": "breaking",
+      "category": "types",
+      "confidence": "high",
+      "package": "@types/react",
+      "file": "src/App.tsx",
+      "line": 7,
+      "column": 54,
+      "endLine": 7,
+      "endColumn": 62,
+      "snippet": "export const Panel: React.FC<PanelProps> = ({ title, children }) => (",
+      "code": "children",
+      "message": "This component reads `children`, but its props type does not declare them.",
+      "why": "React 18's @types/react stopped injecting `children` into React.FC. Code that compiled under React 17 now fails with `Property 'children' does not exist`.",
+      "fix": {
+        "description": "Add children?: React.ReactNode to PanelProps, or type the component as React.FC<React.PropsWithChildren<PanelProps>>.",
+        "before": "export const Panel: React.FC<PanelProps> = ({ title, children }) => (",
+        "after": "interface PanelProps {\n  /* existing props */\n  children?: React.ReactNode;\n}"
+      },
+      "effortMinutes": 15,
+      "autofixable": false,
+      "docsUrl": "https://react.dev/blog/2022/03/08/react-18-upgrade-guide#other-breaking-changes"
+    },
+    {
+      "id": "260c9f94b071",
+      "ruleId": "react18/legacy-render",
+      "ruleTitle": "ReactDOM.render is replaced by createRoot",
+      "severity": "breaking",
+      "category": "api",
+      "confidence": "high",
+      "package": "react-dom",
+      "file": "src/index.tsx",
+      "line": 5,
+      "column": 1,
+      "endLine": 5,
+      "endColumn": 58,
+      "snippet": "ReactDOM.render(<App />, document.getElementById('root'));",
+      "code": "ReactDOM.render(<App />, document.getElementById('root'))",
+      "message": "ReactDOM.render is not supported by React 18's new root API.",
+      "why": "Legacy rendering still logs a warning in React 18 and is removed in React 19. Rendering is asynchronous, so code that reads the DOM immediately after render is unsafe.",
+      "fix": {
+        "description": "Create a root once with createRoot from react-dom/client, then call root.render.",
+        "before": "ReactDOM.render(<App />, document.getElementById('root'));",
+        "after": "import { createRoot } from 'react-dom/client';\n\nconst root = createRoot(document.getElementById('root'));\nroot.render(<App />);\n\n// reuse `root` for later renders and root.unmount()",
+        "note": "Do not call createRoot on every render. Keep the root handle outside the component or module scope."
+      },
+      "effortMinutes": 20,
+      "autofixable": false,
+      "docsUrl": "https://react.dev/blog/2022/03/08/react-18-upgrade-guide#updating-react-dom-render-to-create-root"
+    },
+    {
+      "id": "6a0cb4e2b2b1",
+      "ruleId": "react18/legacy-hydrate",
+      "ruleTitle": "ReactDOM.hydrate is replaced by hydrateRoot",
+      "severity": "breaking",
+      "category": "ssr",
+      "confidence": "high",
+      "package": "react-dom",
+      "file": "src/legacy.tsx",
+      "line": 6,
+      "column": 3,
+      "endLine": 6,
+      "endColumn": 39,
+      "snippet": "ReactDOM.hydrate(<App />, container);",
+      "code": "ReactDOM.hydrate(<App />, container)",
+      "message": "ReactDOM.hydrate is not supported by React 18's new root API.",
+      "why": "Hydration moved to hydrateRoot so React can own the root for its lifetime. The legacy hydrate call warns in React 18 and is removed in React 19.",
+      "fix": {
+        "description": "Use hydrateRoot(container, element) from react-dom/client.",
+        "before": "ReactDOM.hydrate(<App />, container);",
+        "after": "import { hydrateRoot } from 'react-dom/client';\n\nconst root = hydrateRoot(container, <App />);",
+        "note": "Hydration is asynchronous in React 18; do not assume the tree is interactive on the next line."
+      },
+      "effortMinutes": 20,
+      "autofixable": false,
+      "docsUrl": "https://react.dev/blog/2022/03/08/react-18-upgrade-guide#updating-react-dom-render-to-create-root"
+    },
+    {
+      "id": "3261242409fd",
+      "ruleId": "react18/unmount-component-at-node",
+      "ruleTitle": "unmountComponentAtNode is replaced by root.unmount()",
+      "severity": "breaking",
+      "category": "api",
+      "confidence": "high",
+      "package": "react-dom",
+      "file": "src/legacy.tsx",
+      "line": 10,
+      "column": 3,
+      "endLine": 10,
+      "endColumn": 45,
+      "snippet": "ReactDOM.unmountComponentAtNode(container);",
+      "code": "ReactDOM.unmountComponentAtNode(container)",
+      "message": "unmountComponentAtNode is not part of React 18's root API.",
+      "why": "Roots are now objects. Unmounting by DOM node no longer works because the root owns the container.",
+      "fix": {
+        "description": "Store the root returned by createRoot and call root.unmount().",
+        "before": "ReactDOM.unmountComponentAtNode(container);",
+        "after": "const root = createRoot(container);\n// ...later\nroot.unmount();"
+      },
+      "effortMinutes": 15,
+      "autofixable": false,
+      "docsUrl": "https://react.dev/blog/2022/03/08/react-18-upgrade-guide#updating-react-dom-render-to-create-root"
+    },
+    {
+      "id": "d0111ec152d3",
+      "ruleId": "react18/act-from-test-utils",
+      "ruleTitle": "act moved from react-dom/test-utils to react",
+      "severity": "deprecation",
+      "category": "testing",
+      "confidence": "high",
+      "package": "react-dom",
+      "file": "src/act.test.tsx",
+      "line": 1,
+      "column": 10,
+      "endLine": 1,
+      "endColumn": 13,
+      "snippet": "import { act } from 'react-dom/test-utils';",
+      "code": "act",
+      "message": "act is exported from react in React 18 and warns when imported from react-dom/test-utils.",
+      "why": "React 18.3 warns about the legacy act import and React 19 removes react-dom/test-utils. The behaviour is identical, so the fix is mechanical.",
+      "fix": {
+        "description": "Import act from 'react'.",
+        "before": "import { act } from 'react-dom/test-utils';",
+        "after": "import { act } from 'react';",
+        "edit": {
+          "start": 20,
+          "end": 42,
+          "replacement": "'react'"
+        }
+      },
+      "effortMinutes": 5,
+      "autofixable": true,
+      "docsUrl": "https://react.dev/blog/2022/03/08/react-18-upgrade-guide#other-breaking-changes"
+    },
+    {
+      "id": "3610a1dbe185",
+      "ruleId": "react18/function-default-props",
+      "ruleTitle": "defaultProps on function components is deprecated",
+      "severity": "deprecation",
+      "category": "api",
+      "confidence": "high",
+      "package": "react",
+      "file": "src/defaults.tsx",
+      "line": 7,
+      "column": 1,
+      "endLine": 7,
+      "endColumn": 19,
+      "snippet": "Badge.defaultProps = { label: 'new' };",
+      "code": "Badge.defaultProps",
+      "message": "defaultProps on the function component Badge is deprecated.",
+      "why": "React 18.3 warns about defaultProps on function components and React 19 ignores them. Defaults silently stop applying, which is a runtime behaviour change.",
+      "fix": {
+        "description": "Move defaults into the parameter destructuring or use `??` at the use site.",
+        "before": "Badge.defaultProps = { label: 'new' };",
+        "after": "function Badge({ prop = defaultValue }: Props) { /* ... */ }",
+        "note": "Class components can keep defaultProps in React 18. Function components cannot."
+      },
+      "effortMinutes": 10,
+      "autofixable": false,
+      "docsUrl": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide#removed-proptypes-and-defaultprops"
+    },
+    {
+      "id": "2b1ad22efa57",
+      "ruleId": "react18/legacy-react-types",
+      "ruleTitle": "Deprecated React types: ReactChild, ReactNodeArray, ReactText",
+      "severity": "deprecation",
+      "category": "types",
+      "confidence": "high",
+      "package": "@types/react",
+      "file": "src/legacy-types.ts",
+      "line": 3,
+      "column": 27,
+      "endLine": 3,
+      "endColumn": 37,
+      "snippet": "export type OldChildren = ReactChild | ReactNodeArray | ReactText;",
+      "code": "ReactChild",
+      "message": "ReactChild is deprecated in @types/react 18 and removed in React 19 types.",
+      "why": "The alias still compiles in 18 but is marked @deprecated, so editors and lint rules flag it. React 19 removes it entirely; migrating now avoids a second type-error sweep later.",
+      "fix": {
+        "description": "Replace ReactChild with React.ReactNode.",
+        "before": "export type OldChildren = ReactChild | ReactNodeArray | ReactText;",
+        "after": "export type OldChildren = React.ReactNode | ReactNodeArray | ReactText;"
+      },
+      "effortMinutes": 10,
+      "autofixable": false,
+      "docsUrl": "https://react.dev/blog/2022/03/08/react-18-upgrade-guide#other-breaking-changes"
+    },
+    {
+      "id": "643b5da0c368",
+      "ruleId": "react18/legacy-react-types",
+      "ruleTitle": "Deprecated React types: ReactChild, ReactNodeArray, ReactText",
+      "severity": "deprecation",
+      "category": "types",
+      "confidence": "high",
+      "package": "@types/react",
+      "file": "src/legacy-types.ts",
+      "line": 3,
+      "column": 40,
+      "endLine": 3,
+      "endColumn": 54,
+      "snippet": "export type OldChildren = ReactChild | ReactNodeArray | ReactText;",
+      "code": "ReactNodeArray",
+      "message": "ReactNodeArray is deprecated in @types/react 18 and removed in React 19 types.",
+      "why": "The alias still compiles in 18 but is marked @deprecated, so editors and lint rules flag it. React 19 removes it entirely; migrating now avoids a second type-error sweep later.",
+      "fix": {
+        "description": "Replace ReactNodeArray with Iterable<React.ReactNode>.",
+        "before": "export type OldChildren = ReactChild | ReactNodeArray | ReactText;",
+        "after": "export type OldChildren = ReactChild | Iterable<React.ReactNode> | ReactText;"
+      },
+      "effortMinutes": 10,
+      "autofixable": false,
+      "docsUrl": "https://react.dev/blog/2022/03/08/react-18-upgrade-guide#other-breaking-changes"
+    },
+    {
+      "id": "844560ba9c65",
+      "ruleId": "react18/legacy-react-types",
+      "ruleTitle": "Deprecated React types: ReactChild, ReactNodeArray, ReactText",
+      "severity": "deprecation",
+      "category": "types",
+      "confidence": "high",
+      "package": "@types/react",
+      "file": "src/legacy-types.ts",
+      "line": 3,
+      "column": 57,
+      "endLine": 3,
+      "endColumn": 66,
+      "snippet": "export type OldChildren = ReactChild | ReactNodeArray | ReactText;",
+      "code": "ReactText",
+      "message": "ReactText is deprecated in @types/react 18 and removed in React 19 types.",
+      "why": "The alias still compiles in 18 but is marked @deprecated, so editors and lint rules flag it. React 19 removes it entirely; migrating now avoids a second type-error sweep later.",
+      "fix": {
+        "description": "Replace ReactText with string | number.",
+        "before": "export type OldChildren = ReactChild | ReactNodeArray | ReactText;",
+        "after": "export type OldChildren = ReactChild | ReactNodeArray | string | number;"
+      },
+      "effortMinutes": 10,
+      "autofixable": false,
+      "docsUrl": "https://react.dev/blog/2022/03/08/react-18-upgrade-guide#other-breaking-changes"
+    },
+    {
+      "id": "6f3b975d74b7",
+      "ruleId": "react18/find-dom-node",
+      "ruleTitle": "findDOMNode is deprecated in React 18",
+      "severity": "deprecation",
+      "category": "api",
+      "confidence": "high",
+      "package": "react-dom",
+      "file": "src/legacy.tsx",
+      "line": 14,
+      "column": 10,
+      "endLine": 14,
+      "endColumn": 36,
+      "snippet": "return ReactDOM.findDOMNode(node);",
+      "code": "ReactDOM.findDOMNode(node)",
+      "message": "findDOMNode is deprecated in React 18 and removed in React 19.",
+      "why": "The API reaches into another component's DOM node and warns in StrictMode. React 19 removes it entirely.",
+      "fix": {
+        "description": "Attach a ref to the element and pass the ref down, or use a callback ref.",
+        "before": "return ReactDOM.findDOMNode(node);",
+        "after": "const ref = useRef<HTMLDivElement>(null);\n\n<div ref={ref} />\n\n// later: ref.current"
+      },
+      "effortMinutes": 20,
+      "autofixable": false,
+      "docsUrl": "https://react.dev/reference/react-dom/findDOMNode"
+    },
+    {
+      "id": "d9521f4ad0c8",
+      "ruleId": "react18/node-stream",
+      "ruleTitle": "renderToNodeStream is deprecated in React 18",
+      "severity": "deprecation",
+      "category": "ssr",
+      "confidence": "high",
+      "package": "react-dom",
+      "file": "src/ssr.ts",
+      "line": 3,
+      "column": 57,
+      "endLine": 3,
+      "endColumn": 81,
+      "snippet": "export const renderPage = (tree: React.ReactElement) => renderToNodeStream(tree);",
+      "code": "renderToNodeStream(tree)",
+      "message": "renderToNodeStream is deprecated in React 18.",
+      "why": "The Node streaming APIs were replaced by renderToPipeableStream, which supports Suspense and streaming without blocking. The old API still works in 18 but is removed in 19.",
+      "fix": {
+        "description": "Use renderToPipeableStream from react-dom/server and pipe the returned stream.",
+        "before": "export const renderPage = (tree: React.ReactElement) => renderToNodeStream(tree);",
+        "after": "import { renderToPipeableStream } from 'react-dom/server';\n\nconst { pipe } = renderToPipeableStream(tree, {\n  onShellReady() { pipe(response); },\n});"
+      },
+      "effortMinutes": 30,
+      "autofixable": false,
+      "docsUrl": "https://react.dev/reference/react-dom/server/renderToPipeableStream"
+    },
+    {
+      "id": "2aec4957a26e",
+      "ruleId": "react18/static-node-stream",
+      "ruleTitle": "renderToStaticNodeStream is deprecated in React 18",
+      "severity": "deprecation",
+      "category": "ssr",
+      "confidence": "high",
+      "package": "react-dom",
+      "file": "src/ssr.ts",
+      "line": 4,
+      "column": 63,
+      "endLine": 4,
+      "endColumn": 93,
+      "snippet": "export const renderStaticPage = (tree: React.ReactElement) => renderToStaticNodeStream(tree);",
+      "code": "renderToStaticNodeStream(tree)",
+      "message": "renderToStaticNodeStream is deprecated in React 18.",
+      "why": "The Node streaming APIs were replaced by renderToPipeableStream, which supports Suspense and streaming without blocking. The old API still works in 18 but is removed in 19.",
+      "fix": {
+        "description": "Use renderToPipeableStream from react-dom/server (renderToStaticNodeStream has no direct 1:1 replacement).",
+        "before": "export const renderStaticPage = (tree: React.ReactElement) => renderToStaticNodeStream(tree);",
+        "after": "import { renderToPipeableStream } from 'react-dom/server';\n\nconst { pipe } = renderToPipeableStream(tree, {\n  onShellReady() { pipe(response); },\n});"
+      },
+      "effortMinutes": 30,
+      "autofixable": false,
+      "docsUrl": "https://react.dev/reference/react-dom/server/renderToPipeableStream"
+    },
+    {
+      "id": "ec657332a861",
+      "ruleId": "compat/browserslist-ie11",
+      "ruleTitle": "React 18 dropped Internet Explorer 11",
+      "severity": "behavior",
+      "category": "compat",
+      "confidence": "high",
+      "package": "browserslist",
+      "file": "package.json",
+      "line": 10,
+      "column": 5,
+      "endLine": 10,
+      "endColumn": 24,
+      "snippet": "\"react\": \"^17.0.2\",",
+      "code": "\"react\": \"^17.0.2\",",
+      "message": "browserslist still targets IE 11, which React 18 does not support.",
+      "why": "React 18 relies on modern browser primitives (including microtasks and newer DOM APIs) and explicitly dropped IE. Polyfills cannot restore support.",
+      "fix": {
+        "description": "Remove IE 11 from browserslist, or keep the app on React 17.",
+        "before": "ie 11",
+        "after": ">0.5%, not dead, not ie 11"
+      },
+      "effortMinutes": 60,
+      "autofixable": false,
+      "docsUrl": "https://react.dev/blog/2022/03/08/react-18-upgrade-guide"
+    },
+    {
+      "id": "2308a7d0339b",
+      "ruleId": "react18/effect-missing-cleanup",
+      "ruleTitle": "Effect subscribes or starts a timer without cleanup",
+      "severity": "behavior",
+      "category": "behavior",
+      "confidence": "medium",
+      "package": "react",
+      "file": "src/effects.tsx",
+      "line": 6,
+      "column": 3,
+      "endLine": 9,
+      "endColumn": 9,
+      "snippet": "useEffect(() => {",
+      "code": "useEffect(() => { const onResize = () => setWidth(window.innerWidth); window.addEventListener('resize', onResize); }, [])",
+      "message": "This effect subscribes or starts a timer but returns no cleanup function.",
+      "why": "React 18's StrictMode runs setup, cleanup and setup again in development. Without cleanup the second setup adds a duplicate listener, timer or subscription, which is the most common 'React 18 broke my app' bug.",
+      "fix": {
+        "description": "Return a cleanup function that removes the listener, clears the timer or unsubscribes.",
+        "before": "useEffect(() => {",
+        "after": "useEffect(() => {\n  const id = setInterval(tick, 1000);\n  return () => clearInterval(id);\n}, []);"
+      },
+      "effortMinutes": 15,
+      "autofixable": false,
+      "docsUrl": "https://react.dev/learn/synchronizing-with-effects#how-to-handle-the-effect-firing-twice-in-development"
+    },
+    {
+      "id": "7f16f4f8595f",
+      "ruleId": "react18/effect-missing-cleanup",
+      "ruleTitle": "Effect subscribes or starts a timer without cleanup",
+      "severity": "behavior",
+      "category": "behavior",
+      "confidence": "medium",
+      "package": "react",
+      "file": "src/effects.tsx",
+      "line": 11,
+      "column": 3,
+      "endLine": 16,
+      "endColumn": 9,
+      "snippet": "useEffect(() => {",
+      "code": "useEffect(() => { setTimeout(() => { setWidth(window.innerWidth); setWidth(window.innerWidth - 1); }, 100); }, [])",
+      "message": "This effect subscribes or starts a timer but returns no cleanup function.",
+      "why": "React 18's StrictMode runs setup, cleanup and setup again in development. Without cleanup the second setup adds a duplicate listener, timer or subscription, which is the most common 'React 18 broke my app' bug.",
+      "fix": {
+        "description": "Return a cleanup function that removes the listener, clears the timer or unsubscribes.",
+        "before": "useEffect(() => {",
+        "after": "useEffect(() => {\n  const id = setInterval(tick, 1000);\n  return () => clearInterval(id);\n}, []);"
+      },
+      "effortMinutes": 15,
+      "autofixable": false,
+      "docsUrl": "https://react.dev/learn/synchronizing-with-effects#how-to-handle-the-effect-firing-twice-in-development"
+    },
+    {
+      "id": "e202152fb27d",
+      "ruleId": "react18/automatic-batching",
+      "ruleTitle": "Multiple state updates in a timeout or promise are now batched",
+      "severity": "behavior",
+      "category": "behavior",
+      "confidence": "medium",
+      "package": "react",
+      "file": "src/effects.tsx",
+      "line": 12,
+      "column": 5,
+      "endLine": 15,
+      "endColumn": 12,
+      "snippet": "setTimeout(() => {",
+      "code": "setTimeout(() => { setWidth(window.innerWidth); setWidth(window.innerWidth - 1); }, 100)",
+      "message": "This async callback performs 2 state updates that React 18 now batches.",
+      "why": "React 17 re-rendered after each update outside React event handlers. React 18 batches them into one render, so intermediate DOM states disappear and tests that assert on them fail.",
+      "fix": {
+        "description": "If the intermediate render is required, wrap the read in flushSync from react-dom; otherwise assert on the final state.",
+        "before": "setTimeout(() => {",
+        "after": "import { flushSync } from 'react-dom';\n\nflushSync(() => setFirst(value));\n// DOM is updated here",
+        "note": "flushSync opts out of batching for that update. Prefer restructuring the code when possible."
+      },
+      "effortMinutes": 10,
+      "autofixable": false,
+      "docsUrl": "https://react.dev/blog/2022/03/08/react-18-upgrade-guide#automatic-batching"
+    },
+    {
+      "id": "f608d8a6f29a",
+      "ruleId": "react18/onscroll-bubbling",
+      "ruleTitle": "onScroll no longer bubbles in React 18",
+      "severity": "behavior",
+      "category": "behavior",
+      "confidence": "low",
+      "package": "react-dom",
+      "file": "src/scroll.jsx",
+      "line": 2,
+      "column": 15,
+      "endLine": 2,
+      "endColumn": 55,
+      "snippet": "return <div onScroll={() => console.log('scrolled')} />;",
+      "code": "onScroll={() => console.log('scrolled')}",
+      "message": "onScroll handlers no longer receive scroll events from child elements.",
+      "why": "React 17 attached scroll handlers at the document level and let them bubble. React 18 attaches them to the element, so a handler on an ancestor stops firing when a child scrolls.",
+      "fix": {
+        "description": "Attach onScroll to the element that actually scrolls, or add a native listener through a ref.",
+        "before": "return <div onScroll={() => console.log('scrolled')} />;",
+        "after": "const ref = useRef<HTMLDivElement>(null);\n\n<div ref={ref} onScroll={handleScroll} />",
+        "note": "If this element is itself the scroll container, no change is required. Verify where the scrolling happens."
+      },
+      "effortMinutes": 20,
+      "autofixable": false,
+      "docsUrl": "https://react.dev/blog/2022/03/08/react-18-upgrade-guide#other-breaking-changes"
+    }
+  ],
+  "files": [
+    {
+      "path": "package.json",
+      "findings": 5,
+      "breaking": 4,
+      "estimatedMinutes": 450
+    },
+    {
+      "path": "src/legacy.tsx",
+      "findings": 3,
+      "breaking": 2,
+      "estimatedMinutes": 55
+    },
+    {
+      "path": "src/App.tsx",
+      "findings": 1,
+      "breaking": 1,
+      "estimatedMinutes": 15
+    },
+    {
+      "path": "src/index.tsx",
+      "findings": 1,
+      "breaking": 1,
+      "estimatedMinutes": 20
+    },
+    {
+      "path": "src/effects.tsx",
+      "findings": 3,
+      "breaking": 0,
+      "estimatedMinutes": 40
+    },
+    {
+      "path": "src/legacy-types.ts",
+      "findings": 3,
+      "breaking": 0,
+      "estimatedMinutes": 30
+    },
+    {
+      "path": "src/ssr.ts",
+      "findings": 2,
+      "breaking": 0,
+      "estimatedMinutes": 60
+    },
+    {
+      "path": "src/act.test.tsx",
+      "findings": 1,
+      "breaking": 0,
+      "estimatedMinutes": 5
+    },
+    {
+      "path": "src/defaults.tsx",
+      "findings": 1,
+      "breaking": 0,
+      "estimatedMinutes": 10
+    },
+    {
+      "path": "src/scroll.jsx",
+      "findings": 1,
+      "breaking": 0,
+      "estimatedMinutes": 20
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "@testing-library/react",
+      "declared": "^12.1.5",
+      "section": "dependencies",
+      "major": 12,
+      "status": "unknown"
+    },
+    {
+      "name": "@types/react",
+      "declared": "^17.0.39",
+      "section": "devDependencies",
+      "major": 17,
+      "targetMajor": 18,
+      "status": "behind"
+    },
+    {
+      "name": "@types/react-dom",
+      "declared": "^17.0.11",
+      "section": "devDependencies",
+      "major": 17,
+      "targetMajor": 18,
+      "status": "behind"
+    },
+    {
+      "name": "enzyme",
+      "declared": "^3.11.0",
+      "section": "dependencies",
+      "major": 3,
+      "status": "unknown"
+    },
+    {
+      "name": "react",
+      "declared": "^17.0.2",
+      "section": "dependencies",
+      "major": 17,
+      "targetMajor": 18,
+      "status": "behind"
+    },
+    {
+      "name": "react-dom",
+      "declared": "^17.0.2",
+      "section": "dependencies",
+      "major": 17,
+      "targetMajor": 18,
+      "status": "behind"
+    },
+    {
+      "name": "react-redux",
+      "declared": "^7.2.6",
+      "section": "dependencies",
+      "major": 7,
+      "status": "unknown"
+    }
+  ],
+  "warnings": []
+}
