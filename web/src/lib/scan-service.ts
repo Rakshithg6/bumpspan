@@ -40,7 +40,7 @@ async function fetchRepoMeta(
 ): Promise<GitHubRepoMeta> {
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
-    "User-Agent": "UpgradeRadar",
+    "User-Agent": "Bumpspan",
     "X-GitHub-Api-Version": "2022-11-28",
   };
   if (process.env.GITHUB_TOKEN) {
@@ -148,7 +148,7 @@ export async function scanPublicRepo(input: string): Promise<HostedScanResult> {
 
   try {
     const meta = await fetchRepoMeta(target.owner, target.repo);
-    workdir = await mkdtemp(path.join(tmpdir(), "upgraderadar-"));
+    workdir = await mkdtemp(path.join(tmpdir(), "bumpspan-"));
 
     try {
       await execFileAsync(

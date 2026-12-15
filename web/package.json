@@ -1,8 +1,8 @@
 {
-  "name": "upgraderadar-web",
+  "name": "bumpspan-web",
   "version": "0.1.0",
   "private": true,
-  "description": "UpgradeRadar website, report explorer, and hosted scan service.",
+  "description": "Bumpspan website, report explorer, and hosted scan service.",
   "engines": {
     "node": ">=20.9.0"
   },

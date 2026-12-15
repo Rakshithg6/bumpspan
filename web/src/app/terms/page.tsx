@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Terms",
-  description: "Terms for using UpgradeRadar scans, reports, and APIs.",
+  description: "Terms for using Bumpspan scans, reports, and APIs.",
 };
 
 export default function TermsPage() {
@@ -13,7 +13,7 @@ export default function TermsPage() {
       <div className="mt-12 space-y-8 body-3 text-[#9b9b9b]">
         <section>
           <h2 className="heading-6 text-[#f7f7f5]">Use of findings</h2>
-          <p className="mt-3">UpgradeRadar findings are static analysis guidance, not a guarantee that every change is complete or that omitted code is compatible.</p>
+          <p className="mt-3">Bumpspan findings are static analysis guidance, not a guarantee that every change is complete or that omitted code is compatible.</p>
         </section>
         <section>
           <h2 className="heading-6 text-[#f7f7f5]">Repository authorization</h2>

@@ -7,7 +7,7 @@ import { ScanForm } from "@/components/ScanForm";
 
 export const metadata: Metadata = {
   title: "Dashboard",
-  description: "Create public repository scans and review UpgradeRadar reports.",
+  description: "Create public repository scans and review Bumpspan reports.",
 };
 
 export default async function DashboardPage() {
@@ -20,7 +20,7 @@ export default async function DashboardPage() {
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-6 border-b border-[#313131] pb-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="caption-3 text-[#9b9b9b]">UpgradeRadar dashboard</p>
+            <p className="caption-3 text-[#9b9b9b]">Bumpspan dashboard</p>
             <h1 className="heading-3 mt-3 text-[#f7f7f5] sm:heading-2">Scan and report</h1>
           </div>
           {user ? (

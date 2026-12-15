@@ -69,7 +69,7 @@ const steps = [
 const questions = [
   ["Does the hosted scan support private repositories?", "Not in this preview. The hosted demo reads public GitHub repositories only. Use the CLI to scan local or private source without uploading it."],
   ["Is the report the same as the CLI output?", "Yes. The website and GitHub Action consume the scanner's ScanReport JSON contract."],
-  ["Does UpgradeRadar store source code?", "The hosted scan creates a temporary checkout, scans it, and removes it after the report is produced."],
+  ["Does Bumpspan store source code?", "The hosted scan creates a temporary checkout, scans it, and removes it after the report is produced."],
   ["How many files can the hosted scan read?", "The hosted demo stops at 3,000 source files and reports the limit in the scan warnings."],
   ["Can I upload JSON instead?", "Yes. Reports created from the CLI JSON contract can be posted to the report API and opened in the report explorer."],
   ["Does it perform automatic fixes?", "It identifies autofixable findings where supported and shows manual fixes for every rule. It does not rewrite your source during a hosted scan."],
@@ -102,7 +102,7 @@ export default function HomePage() {
             </h1>
 
             <p className="body-2 sm:body-3 hero-rise mt-6 max-w-[680px] text-[#b2b2ac]" style={{ animationDelay: "80ms" }}>
-              UpgradeRadar maps breaking APIs, removed packages, deprecated calls, and behavior changes across JavaScript, Python, Go, Rust, Java, Ruby, and PHP to exact files and lines, then estimates the work before your team ships.
+              Bumpspan maps breaking APIs, removed packages, deprecated calls, and behavior changes across JavaScript, Python, Go, Rust, Java, Ruby, and PHP to exact files and lines, then estimates the work before your team ships.
             </p>
 
             <div className="hero-rise mt-8 w-full max-w-[680px]" style={{ animationDelay: "140ms" }}>
@@ -250,7 +250,7 @@ export default function HomePage() {
                 <h2 className="heading-3 sm:heading-2 mt-3 max-w-[680px] text-[#f7f7f5]">No guessing in the upgrade.</h2>
               </div>
               <code className="code-2 rounded-lg border border-[#313131] bg-[#181818] px-3 py-2 text-[#9b9b9b]">
-                <TypeLine text="npx upgraderadar scan . --fail-on breaking" />
+                <TypeLine text="npx bumpspan scan . --fail-on breaking" />
               </code>
             </div>
           </Reveal>

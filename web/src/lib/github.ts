@@ -41,7 +41,7 @@ export async function exchangeGithubCode(code: string): Promise<string> {
     headers: {
       Accept: "application/json",
       "Content-Type": "application/json",
-      "User-Agent": "UpgradeRadar",
+      "User-Agent": "Bumpspan",
     },
     body: JSON.stringify({
       client_id: process.env.GITHUB_CLIENT_ID,
@@ -68,7 +68,7 @@ export async function fetchGithubIdentity(token: string): Promise<GitHubIdentity
   const headers = {
     Accept: "application/vnd.github+json",
     Authorization: `Bearer ${token}`,
-    "User-Agent": "UpgradeRadar",
+    "User-Agent": "Bumpspan",
     "X-GitHub-Api-Version": "2022-11-28",
   };
 

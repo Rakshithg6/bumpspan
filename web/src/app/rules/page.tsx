@@ -4,7 +4,7 @@ import { allRules, categoryLabels, languageLabels, ruleCount } from "@/lib/rules
 
 export const metadata: Metadata = {
   title: "Rule library",
-  description: "Browse the UpgradeRadar scanner rule library and its source categories.",
+  description: "Browse the Bumpspan scanner rule library and its source categories.",
 };
 
 export default function RulesPage() {

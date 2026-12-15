@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   return NextResponse.json({
     status: "ok",
-    service: "upgraderadar-web",
+    service: "bumpspan-web",
     time: new Date().toISOString(),
   });
 }

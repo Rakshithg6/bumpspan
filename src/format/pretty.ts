@@ -57,7 +57,7 @@ export function formatPretty(report: ScanReport, options: PrettyOptions = {}): s
 
   out.push("");
   out.push(
-    `${paint.bold("UpgradeRadar")} ${paint.gray(`v${report.tool.version}`)}  ${paint.gray("·")}  ${target}`,
+    `${paint.bold("Bumpspan")} ${paint.gray(`v${report.tool.version}`)}  ${paint.gray("·")}  ${target}`,
   );
   out.push(paint.gray(`${report.repo.name}  ·  ${report.repo.filesScanned} files scanned  ·  ${report.repo.filesSkipped} skipped`));
   out.push("");
@@ -127,7 +127,7 @@ export function formatPretty(report: ScanReport, options: PrettyOptions = {}): s
     out.push("");
   }
 
-  out.push(paint.gray("  Report JSON for the dashboard: upgraderadar scan . --format json --out upgraderadar-report.json"));
+  out.push(paint.gray("  Report JSON for the dashboard: bumpspan scan . --format json --out bumpspan-report.json"));
   out.push("");
   return `${out.join("\n")}\n`;
 }

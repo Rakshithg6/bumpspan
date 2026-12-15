@@ -31,13 +31,13 @@ interface CliOptions {
   maxFiles?: number;
 }
 
-const HELP = `UpgradeRadar ${VERSION} — find the blast radius of a React upgrade.
+const HELP = `Bumpspan ${VERSION} — find the blast radius of a React upgrade.
 
 Usage:
-  upgraderadar scan [path] [options]
-  upgraderadar rules [--json]
-  upgraderadar --version
-  upgraderadar --help
+  bumpspan scan [path] [options]
+  bumpspan rules [--json]
+  bumpspan --version
+  bumpspan --help
 
 Scan options:
   --to <major>            Target React major (default: 18)
@@ -55,10 +55,10 @@ Scan options:
   --quiet                 Suppress status messages
 
 Examples:
-  upgraderadar scan . --verbose
-  upgraderadar scan . --format markdown --out upgrade-report.md
-  upgraderadar scan . --format json --out report.json --fail-on breaking
-  upgraderadar scan ../my-app --include "src/**" --exclude "**/*.test.tsx"
+  bumpspan scan . --verbose
+  bumpspan scan . --format markdown --out upgrade-report.md
+  bumpspan scan . --format json --out report.json --fail-on breaking
+  bumpspan scan ../my-app --include "src/**" --exclude "**/*.test.tsx"
 
 The scanner runs entirely on your machine. Nothing is uploaded.
 `;
@@ -226,7 +226,7 @@ function render(report: ScanReport, options: CliOptions): string {
 
 function listRules(): string {
   const lines: string[] = [];
-  lines.push(`UpgradeRadar rule library ${VERSION}`);
+  lines.push(`Bumpspan rule library ${VERSION}`);
   lines.push("");
   lines.push(`File rules (${fileRules.length})`);
   for (const rule of fileRules) {
@@ -282,7 +282,7 @@ function ruleMetadata(rule: {
 function rulesJson(): string {
   return `${JSON.stringify(
     {
-      tool: { name: "upgraderadar", version: VERSION },
+      tool: { name: "bumpspan", version: VERSION },
       fileRules: fileRules.map(ruleMetadata),
       projectRules: projectRules.map(ruleMetadata),
       languageRules: languagePacks.flatMap((pack) => pack.rules.map(ruleMetadata)),
@@ -297,7 +297,7 @@ function main(argv: string[]): number {
   try {
     parsed = parseArgs(argv);
   } catch (error) {
-    process.stderr.write(`upgraderadar: ${(error as Error).message}\n`);
+    process.stderr.write(`bumpspan: ${(error as Error).message}\n`);
     return 2;
   }
 
@@ -306,7 +306,7 @@ function main(argv: string[]): number {
     return 0;
   }
   if ("version" in parsed) {
-    process.stdout.write(`upgraderadar ${VERSION}\n`);
+    process.stdout.write(`bumpspan ${VERSION}\n`);
     return 0;
   }
   if (parsed.command === "rules") {
@@ -315,7 +315,7 @@ function main(argv: string[]): number {
     return 0;
   }
   if (parsed.command !== "scan") {
-    process.stderr.write(`upgraderadar: unknown command "${parsed.command}". Try --help.\n`);
+    process.stderr.write(`bumpspan: unknown command "${parsed.command}". Try --help.\n`);
     return 2;
   }
 
@@ -335,7 +335,7 @@ function main(argv: string[]): number {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    process.stderr.write(`upgraderadar: ${message}\n`);
+    process.stderr.write(`bumpspan: ${message}\n`);
     return 2;
   }
 
@@ -356,7 +356,7 @@ function main(argv: string[]): number {
   if (failThreshold(report, options.failOn)) {
     if (!options.quiet) {
       process.stderr.write(
-        `upgraderadar: failing because --fail-on ${options.failOn} matched (${report.summary.breaking} breaking, ${report.summary.deprecation} deprecations)\n`,
+        `bumpspan: failing because --fail-on ${options.failOn} matched (${report.summary.breaking} breaking, ${report.summary.deprecation} deprecations)\n`,
       );
     }
     return 1;

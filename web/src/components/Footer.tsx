@@ -5,7 +5,7 @@ export function Footer() {
     <footer className="border-t border-[#313131] bg-[#000000]">
       <div className="mx-auto flex max-w-7xl flex-col gap-8 px-6 py-12 sm:px-8 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <Link href="/" className="title-2 text-[#f7f7f5]">UpgradeRadar</Link>
+          <Link href="/" className="title-2 text-[#f7f7f5]">Bumpspan</Link>
           <p className="caption-2 mt-2 max-w-sm text-[#9b9b9b]">
             Source upgrade findings for developer teams.
           </p>

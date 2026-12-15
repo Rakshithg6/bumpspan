@@ -9,8 +9,8 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "UpgradeRadar | Upgrade intelligence for developers",
-    template: "%s | UpgradeRadar",
+    default: "Bumpspan | Upgrade intelligence for developers",
+    template: "%s | Bumpspan",
   },
   description: site.description,
   keywords: ["package upgrade", "breaking changes", "upgrade scanner", "dependency migration", "developer tooling"],
@@ -18,13 +18,13 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: site.url,
-    title: "UpgradeRadar",
+    title: "Bumpspan",
     description: site.description,
-    siteName: "UpgradeRadar",
+    siteName: "Bumpspan",
   },
   twitter: {
     card: "summary_large_image",
-    title: "UpgradeRadar",
+    title: "Bumpspan",
     description: site.description,
   },
   icons: {

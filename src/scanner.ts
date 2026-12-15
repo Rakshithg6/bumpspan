@@ -41,7 +41,7 @@ import {
 import { buildInventory, isManifest } from "./languages/manifests.js";
 import type { Inventory, LinePack, RawLineFinding } from "./languages/types.js";
 
-const TOOL_NAME = "upgraderadar";
+const TOOL_NAME = "bumpspan";
 import { VERSION } from "./version.js";
 const SCHEMA_VERSION = "1.0" as const;
 

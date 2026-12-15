@@ -1,10 +1,10 @@
 {
-  "name": "upgraderadar",
+  "name": "bumpspan",
   "version": "0.1.0",
-  "description": "Find exactly which files and lines break when you upgrade React. Scanner and CLI engine for UpgradeRadar.",
+  "description": "Find exactly which files and lines break when you upgrade a dependency, across languages. Scanner, rule packs, effort model, and CLI for Bumpspan.",
   "type": "module",
   "bin": {
-    "upgraderadar": "./dist/cli.js"
+    "bumpspan": "./dist/cli.js"
   },
   "main": "./dist/index.js",
   "exports": {
@@ -22,7 +22,7 @@
     "dev": "tsx src/cli.ts",
     "test": "tsx --test test/scanner.test.ts test/report.test.ts test/languages.test.ts",
     "scan:fixture": "tsx src/cli.ts scan test/fixtures/demo-app --format pretty",
-    "scan:fixture:json": "tsx src/cli.ts scan test/fixtures/demo-app --format json --out upgraderadar-report.json"
+    "scan:fixture:json": "tsx src/cli.ts scan test/fixtures/demo-app --format json --out bumpspan-report.json"
   },
   "keywords": [
     "react",

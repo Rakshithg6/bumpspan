@@ -62,7 +62,7 @@ export interface RuleMeta {
   autofixable: boolean;
   docsUrl: string;
   package: string;
-  /** One-line explanation used by `upgraderadar rules`. */
+  /** One-line explanation used by `bumpspan rules`. */
   summary: string;
 }
 

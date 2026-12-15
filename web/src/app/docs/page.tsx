@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Documentation",
-  description: "Run UpgradeRadar locally, emit JSON, Markdown, or terminal reports, and use it in CI.",
+  description: "Run Bumpspan locally, emit JSON, Markdown, or terminal reports, and use it in CI.",
 };
 
 export default function DocsPage() {
@@ -14,7 +14,7 @@ export default function DocsPage() {
           <p className="caption-3 text-[#9b9b9b]">Documentation</p>
           <h1 className="heading-3 mt-3 text-[#f7f7f5] sm:heading-2">Scan locally. Keep control.</h1>
           <p className="body-6 mt-4 max-w-2xl text-[#9b9b9b]">
-            UpgradeRadar reads source on your machine. JavaScript and TypeScript use compiler nodes for exact locations; every other language is matched against a version gated rule table. All of it emits one serializable ScanReport.
+            Bumpspan reads source on your machine. JavaScript and TypeScript use compiler nodes for exact locations; every other language is matched against a version gated rule table. All of it emits one serializable ScanReport.
           </p>
         </div>
 
@@ -31,15 +31,15 @@ export default function DocsPage() {
             <section id="install" className="py-8">
               <p className="caption-3 text-[#a8c4b8]">01</p>
               <h2 className="heading-5 mt-3 text-[#f7f7f5]">Install</h2>
-              <pre className="code-2 mt-4 overflow-x-auto rounded-lg border border-[#313131] bg-[#181818] p-4 text-[#d5d5d0]"><code>{`npm install -g upgraderadar
-upgraderadar --version`}</code></pre>
+              <pre className="code-2 mt-4 overflow-x-auto rounded-lg border border-[#313131] bg-[#181818] p-4 text-[#d5d5d0]"><code>{`npm install -g bumpspan
+bumpspan --version`}</code></pre>
             </section>
 
             <section id="scan" className="py-8">
               <p className="caption-3 text-[#d8c08a]">02</p>
               <h2 className="heading-5 mt-3 text-[#f7f7f5]">Run a scan</h2>
-              <pre className="code-2 mt-4 overflow-x-auto rounded-lg border border-[#313131] bg-[#181818] p-4 text-[#d5d5d0]"><code>{`upgraderadar scan . --verbose
-upgraderadar scan ./packages/app --include "src/**" --exclude "**/*.test.tsx"`}</code></pre>
+              <pre className="code-2 mt-4 overflow-x-auto rounded-lg border border-[#313131] bg-[#181818] p-4 text-[#d5d5d0]"><code>{`bumpspan scan . --verbose
+bumpspan scan ./packages/app --include "src/**" --exclude "**/*.test.tsx"`}</code></pre>
               <p className="body-6 mt-4 text-[#9b9b9b]">Use <code className="code-2 text-[#d5d5d0]">--to</code> and <code className="code-2 text-[#d5d5d0]">--from</code> to set major versions when the target or source package cannot be detected.</p>
             </section>
 
@@ -56,7 +56,7 @@ upgraderadar scan ./packages/app --include "src/**" --exclude "**/*.test.tsx"`}<
             <section id="ci" className="py-8">
               <p className="caption-3 text-[#f0a8a0]">04</p>
               <h2 className="heading-5 mt-3 text-[#f7f7f5]">CI usage</h2>
-              <pre className="code-2 mt-4 overflow-x-auto rounded-lg border border-[#313131] bg-[#181818] p-4 text-[#d5d5d0]"><code>{`upgraderadar scan . --format json --out upgraderadar-report.json --fail-on breaking`}</code></pre>
+              <pre className="code-2 mt-4 overflow-x-auto rounded-lg border border-[#313131] bg-[#181818] p-4 text-[#d5d5d0]"><code>{`bumpspan scan . --format json --out bumpspan-report.json --fail-on breaking`}</code></pre>
               <p className="body-6 mt-4 text-[#9b9b9b]">Fail levels are <code className="code-2 text-[#d5d5d0]">none</code>, <code className="code-2 text-[#d5d5d0]">any</code>, <code className="code-2 text-[#d5d5d0]">breaking</code>, and <code className="code-2 text-[#d5d5d0]">deprecation</code>.</p>
             </section>
           </div>

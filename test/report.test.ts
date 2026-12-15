@@ -18,7 +18,7 @@ const report = scan({ root: fixture, gitMetadata: false });
 
 test("pretty output leads with the upgrade, effort and findings", () => {
   const output = formatPretty(report, { color: false, verbose: true });
-  assert.match(output, /UpgradeRadar v0\.1\.0/);
+  assert.match(output, /Bumpspan v0\.1\.0/);
   assert.match(output, /React 17 → 18/);
   assert.match(output, /Upgrade Effort/);
   assert.match(output, /BREAKING/);
@@ -28,7 +28,7 @@ test("pretty output leads with the upgrade, effort and findings", () => {
 
 test("markdown output is suitable for a GitHub PR comment", () => {
   const output = formatMarkdown(report);
-  assert.match(output, /^## UpgradeRadar: React 17 → 18/m);
+  assert.match(output, /^## Bumpspan: React 17 → 18/m);
   assert.match(output, /\*\*8 breaking spots\*\*/);
   assert.match(output, /### Files by risk/);
   assert.match(output, /#### `src\/index\.tsx`/);
@@ -49,7 +49,7 @@ function runCli(args: string[], cwd = projectRoot) {
 }
 
 test("CLI writes a JSON report that the dashboard can consume", () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "upgraderadar-"));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "bumpspan-"));
   const outFile = path.join(directory, "report.json");
   const result = runCli(["scan", fixture, "--format", "json", "--out", outFile, "--quiet"]);
 
@@ -77,7 +77,7 @@ test("CLI enforces --fail-on for CI", () => {
 test("CLI can print markdown to stdout", () => {
   const result = runCli(["scan", fixture, "--format", "markdown", "--max-findings", "5"]);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /## UpgradeRadar/);
+  assert.match(result.stdout, /## Bumpspan/);
   assert.match(result.stdout, /Showing 5 of/);
 });
 

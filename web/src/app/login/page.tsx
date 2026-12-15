@@ -5,7 +5,7 @@ import { githubConfigured } from "@/lib/github";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Sign in to UpgradeRadar with GitHub.",
+  description: "Sign in to Bumpspan with GitHub.",
 };
 
 export default async function LoginPage({

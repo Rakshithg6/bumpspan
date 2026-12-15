@@ -5,7 +5,7 @@ export const demoReport = demoJson as unknown as ScanReport;
 
 export const demoMeta = {
   slug: "demo",
-  repoFullName: "upgraderadar/demo-app",
+  repoFullName: "bumpspan/demo-app",
   branch: "main",
   generatedAt: demoReport.generatedAt,
   source: "FIXTURE",

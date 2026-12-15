@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
-  description: "How UpgradeRadar handles repository scans, report data, cookies, and account sessions.",
+  description: "How Bumpspan handles repository scans, report data, cookies, and account sessions.",
 };
 
 export default function PrivacyPage() {

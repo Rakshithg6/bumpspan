@@ -28,11 +28,11 @@ export function Nav() {
       >
         <Link
           href="/"
-          aria-label="UpgradeRadar home"
+          aria-label="Bumpspan home"
           className="flex h-8 shrink-0 items-center gap-2 rounded-full px-2 text-[#f7f7f5] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]"
         >
           <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-[#a8c4b8]" aria-hidden="true" />
-          <span className="body-4 whitespace-nowrap">UpgradeRadar</span>
+          <span className="body-4 whitespace-nowrap">Bumpspan</span>
         </Link>
         <div className="hidden shrink-0 items-center md:flex">
           {navItems.slice(0, 3).map((item) => (

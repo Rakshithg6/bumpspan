@@ -2,7 +2,7 @@
   "name": "upgraderadar",
   "version": "0.1.0",
   "private": true,
-  "description": "Vendored scanner build consumed by the UpgradeRadar website. Source lives in the repository root.",
+  "description": "Vendored Bumpspan scanner build consumed by the website. Source lives in the repository root.",
   "type": "module",
   "main": "./dist/index.js",
   "exports": {

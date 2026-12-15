@@ -1,4 +1,4 @@
-// UpgradeRadar data model.
+// Bumpspan data model.
 // SQLite is the zero setup default. Every field uses portable types, so the
 // same schema can move to PostgreSQL by changing the datasource provider.
 

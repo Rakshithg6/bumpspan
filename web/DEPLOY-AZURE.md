@@ -118,7 +118,7 @@ Click **+ Add** for each row. Type the name and value exactly.
 
 | Name | Value |
 | --- | --- |
-| `DATABASE_URL` | `file:/home/data/upgraderadar.db` |
+| `DATABASE_URL` | `file:/home/data/bumpspan.db` |
 | `SESSION_SECRET` | A long random string, see below |
 | `NEXT_PUBLIC_SITE_URL` | `https://YOUR-APP-NAME.azurewebsites.net` |
 | `SCM_DO_BUILD_DURING_DEPLOYMENT` | `true` |
@@ -196,7 +196,7 @@ If it fails, open the red step and read the last 30 lines. The troubleshooting t
 
 ## Part 5: Create the database tables once
 
-The app stores its SQLite database at `/home/data/upgraderadar.db`. That folder survives restarts and redeploys. The tables do not create themselves, so run this once.
+The app stores its SQLite database at `/home/data/bumpspan.db`. That folder survives restarts and redeploys. The tables do not create themselves, so run this once.
 
 ### Step 5.1 Open SSH
 
@@ -213,7 +213,7 @@ Type these commands, one line at a time, and press Enter after each:
 ```bash
 mkdir -p /home/data
 cd /home/site/wwwroot
-DATABASE_URL="file:/home/data/upgraderadar.db" npx prisma db push
+DATABASE_URL="file:/home/data/bumpspan.db" npx prisma db push
 ```
 
 **What success looks like:** the last line says `Your database is now in sync with your Prisma schema.`

@@ -10,7 +10,7 @@ import { fileRules, projectRules } from "./rules/index.js";
 import { codeFor, snippetFor, spanOf } from "./ast.js";
 import { SCRIPT_EXTENSIONS, fallbackTarget, packForFile, scanLines, selectUpgradeTargets, summarizeLanguages, supportedExtensions, } from "./languages/engine.js";
 import { buildInventory, isManifest } from "./languages/manifests.js";
-const TOOL_NAME = "upgraderadar";
+const TOOL_NAME = "bumpspan";
 import { VERSION } from "./version.js";
 const SCHEMA_VERSION = "1.0";
 const SOURCE_EXTENSIONS = supportedExtensions();

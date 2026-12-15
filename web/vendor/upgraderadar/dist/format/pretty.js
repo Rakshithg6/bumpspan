@@ -42,7 +42,7 @@ export function formatPretty(report, options = {}) {
     const summary = report.summary;
     const target = report.upgrade.label ?? `${report.upgrade.package} ${report.upgrade.fromMajor ?? "?"} → ${report.upgrade.toMajor}`;
     out.push("");
-    out.push(`${paint.bold("UpgradeRadar")} ${paint.gray(`v${report.tool.version}`)}  ${paint.gray("·")}  ${target}`);
+    out.push(`${paint.bold("Bumpspan")} ${paint.gray(`v${report.tool.version}`)}  ${paint.gray("·")}  ${target}`);
     out.push(paint.gray(`${report.repo.name}  ·  ${report.repo.filesScanned} files scanned  ·  ${report.repo.filesSkipped} skipped`));
     out.push("");
     const breakingText = `${summary.breaking} spot${summary.breaking === 1 ? "" : "s"} in ${summary.filesWithBreaking} file${summary.filesWithBreaking === 1 ? "" : "s"}`;
@@ -101,7 +101,7 @@ export function formatPretty(report, options = {}) {
         }
         out.push("");
     }
-    out.push(paint.gray("  Report JSON for the dashboard: upgraderadar scan . --format json --out upgraderadar-report.json"));
+    out.push(paint.gray("  Report JSON for the dashboard: bumpspan scan . --format json --out bumpspan-report.json"));
     out.push("");
     return `${out.join("\n")}\n`;
 }
