@@ -1,38 +1,50 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRightIcon, GithubLogoIcon } from "@phosphor-icons/react";
 
-const phases = [
-  "Fetching repository metadata",
-  "Cloning the public repository",
-  "Parsing source with TypeScript",
-  "Matching the rule library",
-  "Writing the report",
-];
+type ScanStage = "metadata" | "cloning" | "discovered" | "scanning" | "done" | "error";
+
+interface ScanProgress {
+  stage: ScanStage;
+  repoFullName?: string;
+  filesFound?: number;
+  filesScanned?: number;
+  findings?: number;
+  slug?: string;
+  path?: string;
+  message?: string;
+}
 
 export function ScanForm({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [phase, setPhase] = useState(0);
+  const [progress, setProgress] = useState<ScanProgress | null>(null);
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const startedAtRef = useRef(0);
 
   useEffect(() => {
-    if (!loading) {
-      setPhase(0);
-      return;
-    }
-
+    if (!loading) return;
     const interval = window.setInterval(() => {
-      setPhase((current) => Math.min(current + 1, phases.length - 1));
-    }, 2400);
-
+      setElapsedMs(Date.now() - startedAtRef.current);
+    }, 250);
     return () => window.clearInterval(interval);
   }, [loading]);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  // Mirror live progress to the pipeline trace on the same page, if present.
+  useEffect(() => {
+    if (!loading && progress?.stage !== "done") return;
+    window.dispatchEvent(
+      new CustomEvent("bumpspan:scan-progress", {
+        detail: { ...(progress ?? { stage: "metadata" as ScanStage }), elapsedMs },
+      }),
+    );
+  }, [loading, progress, elapsedMs]);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
 
@@ -41,31 +53,74 @@ export function ScanForm({ compact = false }: { compact?: boolean }) {
       return;
     }
 
+    startedAtRef.current = Date.now();
+    setElapsedMs(0);
+    setProgress({ stage: "metadata" });
     setLoading(true);
-    try {
-      const response = await fetch("/api/scans", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: url.trim() }),
-      });
-      const data = (await response.json()) as { path?: string; error?: string };
-      if (!response.ok || !data.path) {
-        throw new Error(data.error || "The repository could not be scanned.");
+
+    const source = new EventSource(
+      `/api/scans/stream?url=${encodeURIComponent(url.trim())}`,
+    );
+    let finished = false;
+
+    source.onmessage = (message) => {
+      let data: ScanProgress;
+      try {
+        data = JSON.parse(message.data) as ScanProgress;
+      } catch {
+        return;
       }
-      router.push(data.path);
-    } catch (caught) {
-      // A TypeError from fetch means the request never reached the server.
-      // Show guidance instead of the raw browser message ("Failed to fetch").
-      const message =
-        caught instanceof TypeError
-          ? "Could not reach the scanner server. If you run the site locally, check the dev server is still running, then try again."
-          : caught instanceof Error
-            ? caught.message
-            : "The repository could not be scanned.";
-      setError(message);
-      setLoading(false);
-    }
+      setProgress(data);
+      if (data.stage === "done" && data.path) {
+        finished = true;
+        source.close();
+        setLoading(false);
+        router.push(data.path);
+      } else if (data.stage === "error") {
+        finished = true;
+        source.close();
+        setError(data.message || "The repository could not be scanned.");
+        setLoading(false);
+      }
+    };
+
+    source.onerror = () => {
+      source.close();
+      if (!finished) {
+        // The stream never connected or dropped mid scan. Show guidance
+        // instead of the raw browser message ("Failed to fetch").
+        setError(
+          "Could not reach the scanner server. If you run the site locally, check the dev server is still running, then try again.",
+        );
+        setLoading(false);
+      }
+    };
   }
+
+  const stageText = (() => {
+    if (!progress) return "Fetching repository metadata";
+    switch (progress.stage) {
+      case "cloning":
+        return progress.repoFullName
+          ? `Cloning ${progress.repoFullName}`
+          : "Cloning the public repository";
+      case "discovered":
+        return `Found ${progress.filesFound ?? 0} source files`;
+      case "scanning":
+        return `Scanning ${progress.filesScanned ?? 0} of ${progress.filesFound ?? 0} files · ${progress.findings ?? 0} findings so far`;
+      case "done":
+        return "Writing the report";
+      default:
+        return progress.repoFullName
+          ? `Fetching metadata for ${progress.repoFullName}`
+          : "Fetching repository metadata";
+    }
+  })();
+
+  const scannedFraction =
+    progress?.filesFound && progress.filesFound > 0
+      ? Math.min(1, (progress.filesScanned ?? 0) / progress.filesFound)
+      : null;
 
   return (
     <form
@@ -130,11 +185,19 @@ export function ScanForm({ compact = false }: { compact?: boolean }) {
       {loading ? (
         <div className="mt-3">
           <div className="h-0.5 w-full overflow-hidden rounded-full bg-[#313131]">
-            <div className="scan-progress h-full w-1/3 rounded-full bg-[#a8c4b8]" />
+            {scannedFraction !== null ? (
+              <div
+                className="h-full w-full origin-left rounded-full bg-[#a8c4b8] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{ transform: `scaleX(${scannedFraction})` }}
+              />
+            ) : (
+              <div className="scan-progress h-full w-1/3 rounded-full bg-[#a8c4b8]" />
+            )}
           </div>
           <p className="code-2 mt-2 flex items-center gap-2 text-[#9b9b9b]" aria-live="polite">
             <span className="text-[#a8c4b8]" aria-hidden="true">›</span>
-            <span className="truncate">{phases[phase]}</span>
+            <span className="min-w-0 flex-1 truncate">{stageText}</span>
+            <span className="shrink-0">{Math.round(elapsedMs / 1000)}s</span>
             <span className="caret shrink-0" aria-hidden="true" />
           </p>
         </div>

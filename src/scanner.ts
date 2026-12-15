@@ -24,6 +24,7 @@ import type {
   ProjectFindingDetails,
   ProjectRule,
   ScanOptions,
+  ScanProgressEvent,
   ScanReport,
   Severity,
   UpgradeTargetInfo,
@@ -105,6 +106,20 @@ export function scan(options: ScanOptions): ScanReport {
   const listed = listSourceFiles(root, options, warnings);
   const inventory = buildInventory(root, listed.manifests);
 
+  const emitProgress = (event: ScanProgressEvent) => {
+    try {
+      options.onProgress?.(event);
+    } catch {
+      // Progress reporting must never break a scan.
+    }
+  };
+  emitProgress({
+    stage: "discovered",
+    filesFound: listed.files.length,
+    filesScanned: 0,
+    findings: 0,
+  });
+
   if (!packageInfo && inventory.manifests.length === 0) {
     warnings.push("No dependency manifest was found; this is a source only scan and version gated rules stay off.");
   } else if (packageInfo?.reactMajor !== undefined) {
@@ -135,12 +150,23 @@ export function scan(options: ScanOptions): ScanReport {
     }
   };
 
+  let processedFiles = 0;
   for (const absolute of listed.files) {
     const relative = fs.statSync(root).isFile()
       ? toPosix(path.basename(root))
       : toPosix(path.relative(root, absolute));
     const extension = path.extname(absolute).toLowerCase();
     filesByExtension.set(extension, (filesByExtension.get(extension) ?? 0) + 1);
+
+    processedFiles += 1;
+    if (processedFiles % 100 === 0) {
+      emitProgress({
+        stage: "scanning",
+        filesFound: listed.files.length,
+        filesScanned: processedFiles,
+        findings: findings.length,
+      });
+    }
 
     let text: string;
     try {
@@ -205,6 +231,15 @@ export function scan(options: ScanOptions): ScanReport {
   const projectFindings = projectFileSelected(options) ? runProjectRules(root, packageInfo, options.projectRules ?? projectRules) : [];
   for (const finding of projectFindings) {
     addFinding(finding);
+  }
+
+  if (listed.files.length > 0) {
+    emitProgress({
+      stage: "scanning",
+      filesFound: listed.files.length,
+      filesScanned: processedFiles,
+      findings: findings.length,
+    });
   }
 
   const severityOrder: Record<Severity, number> = { breaking: 0, deprecation: 1, behavior: 2 };

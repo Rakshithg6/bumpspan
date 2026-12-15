@@ -2,6 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 
+interface LiveScanProgress {
+  stage: string;
+  repoFullName?: string;
+  filesFound?: number;
+  filesScanned?: number;
+  findings?: number;
+  elapsedMs?: number;
+}
+
 export function PipelineTrace({ rulesCount }: { rulesCount: number }) {
   const stages = [
   {
@@ -32,7 +41,19 @@ export function PipelineTrace({ rulesCount }: { rulesCount: number }) {
 
   const [active, setActive] = useState(0);
   const [started, setStarted] = useState(false);
+  const [live, setLive] = useState<LiveScanProgress | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+
+  // When a scan runs from the form on this page, show that real scan here
+  // instead of the sample loop. Events come from ScanForm.
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const detail = (event as CustomEvent<LiveScanProgress>).detail;
+      if (detail?.stage) setLive(detail);
+    };
+    window.addEventListener("bumpspan:scan-progress", handler);
+    return () => window.removeEventListener("bumpspan:scan-progress", handler);
+  }, []);
 
   useEffect(() => {
     const element = ref.current;
@@ -57,7 +78,7 @@ export function PipelineTrace({ rulesCount }: { rulesCount: number }) {
   }, []);
 
   useEffect(() => {
-    if (!started) return;
+    if (!started || live) return;
 
     let index = 0;
     let timeout = 0;
@@ -73,7 +94,56 @@ export function PipelineTrace({ rulesCount }: { rulesCount: number }) {
 
     timeout = window.setTimeout(advance, 1700);
     return () => window.clearTimeout(timeout);
-  }, [started]);
+  }, [started, live]);
+
+  const liveActiveIndex =
+    live === null
+      ? null
+      : live.stage === "metadata" || live.stage === "cloning"
+        ? 0
+        : live.stage === "discovered"
+          ? 1
+          : live.stage === "done"
+            ? 3
+            : 2;
+
+  const displayStages = live
+    ? [
+        {
+          label: "Discover",
+          detail: live.repoFullName ?? "repository",
+          color: "#a8c4b8",
+          log:
+            live.stage === "cloning"
+              ? "cloning the public repository"
+              : "fetching repository metadata",
+        },
+        {
+          label: "Parse",
+          detail: live.filesFound
+            ? `${live.filesScanned ?? 0} of ${live.filesFound} files`
+            : "reading source and manifests",
+          color: "#d8c08a",
+          log: live.filesFound
+            ? `found ${live.filesFound} source files`
+            : "reading source and dependency manifests",
+        },
+        {
+          label: "Match",
+          detail: `${live.findings ?? 0} findings so far`,
+          color: "#f0a8a0",
+          log: "matching the rule library",
+        },
+        {
+          label: "Report",
+          detail: live.elapsedMs ? `${Math.round(live.elapsedMs / 1000)}s elapsed` : "JSON on completion",
+          color: "#9dc4d8",
+          log: "writing the ScanReport",
+        },
+      ]
+    : stages;
+
+  const displayActive = liveActiveIndex ?? active;
 
   return (
     <div
@@ -85,21 +155,21 @@ export function PipelineTrace({ rulesCount }: { rulesCount: number }) {
       <div className="flex items-center justify-between gap-3">
         <span className="code-2 text-[#6f6f6f]">scan pipeline</span>
         <span className="code-2 text-[#6f6f6f]">
-          {String(active + 1).padStart(2, "0")} / 04
+          {String(displayActive + 1).padStart(2, "0")} / 04
         </span>
       </div>
 
       <div className="mt-2 h-px w-full overflow-hidden bg-[#313131]">
         <div
           className="pipeline-progress h-px w-full bg-[#a8c4b8]"
-          style={{ transform: `scaleX(${(active + 1) / stages.length})` }}
+          style={{ transform: `scaleX(${(displayActive + 1) / displayStages.length})` }}
         />
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {stages.map((stage, index) => {
-          const isActive = index === active;
-          const isDone = index < active;
+        {displayStages.map((stage, index) => {
+          const isActive = index === displayActive;
+          const isDone = index < displayActive;
 
           return (
             <div
@@ -139,7 +209,7 @@ export function PipelineTrace({ rulesCount }: { rulesCount: number }) {
         <span className="text-[#a8c4b8]" aria-hidden="true">
           ›
         </span>
-        <span className="truncate">{stages[active].log}</span>
+        <span className="truncate">{displayStages[displayActive].log}</span>
         <span className="caret shrink-0 text-[#9b9b9b]" aria-hidden="true" />
       </div>
     </div>

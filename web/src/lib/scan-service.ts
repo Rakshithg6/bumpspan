@@ -1,10 +1,11 @@
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
+import { existsSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import { scan } from "upgraderadar";
-import type { ScanReport } from "upgraderadar";
+import type { ScanProgressEvent, ScanReport } from "upgraderadar";
 import { normalizeRepoUrl } from "@/lib/repo-url";
 
 const execFileAsync = promisify(execFile);
@@ -125,7 +126,132 @@ export interface HostedScanResult {
   repoFullName: string;
 }
 
-export async function scanPublicRepo(input: string): Promise<HostedScanResult> {
+export type HostedScanStage = "metadata" | "cloning" | "discovered" | "scanning";
+
+export interface HostedScanEvent {
+  stage: HostedScanStage;
+  repoFullName?: string;
+  filesFound?: number;
+  filesScanned?: number;
+  findings?: number;
+}
+
+export type HostedScanListener = (event: HostedScanEvent) => void;
+
+const SCAN_CHILD_TIMEOUT_MS = 600_000;
+
+// The scanner runs in a child process so its synchronous loop never blocks
+// the web server. Progress arrives as NDJSON lines on stdout; the final
+// REPORT line carries the full ScanReport JSON.
+const SCAN_CHILD_SCRIPT = `
+const entry = process.env.BUMPSPAN_SCAN_ENTRY;
+const payload = JSON.parse(process.env.BUMPSPAN_SCAN_PAYLOAD);
+const mod = await import(entry);
+const report = mod.scan({
+  root: payload.root,
+  maxFiles: payload.maxFiles,
+  maxFileBytes: payload.maxFileBytes,
+  gitMetadata: true,
+  onProgress: (event) => {
+    process.stdout.write("PROGRESS " + JSON.stringify(event) + "\\n");
+  },
+});
+process.stdout.write("REPORT " + JSON.stringify(report) + "\\n");
+`;
+
+function scannerEntryPath(): string {
+  const candidates = [
+    path.join(process.cwd(), "vendor", "upgraderadar", "dist", "index.js"),
+    path.join(process.cwd(), "web", "vendor", "upgraderadar", "dist", "index.js"),
+  ];
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) return candidate;
+  }
+  throw new ScanServiceError(
+    "The hosted scanner is unavailable on this server. Run the CLI locally instead.",
+    503,
+    "scanner_unavailable",
+  );
+}
+
+function runScannerChild(root: string, onEvent?: HostedScanListener): Promise<ScanReport> {
+  return new Promise((resolve, reject) => {
+    const entry = scannerEntryPath();
+    const child = spawn(process.execPath, ["--input-type=module", "-e", SCAN_CHILD_SCRIPT], {
+      env: {
+        ...process.env,
+        BUMPSPAN_SCAN_ENTRY: pathToFileURL(entry).href,
+        BUMPSPAN_SCAN_PAYLOAD: JSON.stringify({
+          root,
+          maxFiles: MAX_FILES,
+          maxFileBytes: 512 * 1024,
+        }),
+      },
+      stdio: ["ignore", "pipe", "pipe"],
+      windowsHide: true,
+    });
+
+    let buffer = "";
+    let report: ScanReport | null = null;
+    let stderrTail = "";
+    const timer = setTimeout(() => {
+      child.kill();
+    }, SCAN_CHILD_TIMEOUT_MS);
+
+    child.stdout.setEncoding("utf8");
+    child.stdout.on("data", (chunk: string) => {
+      buffer += chunk;
+      let index = buffer.indexOf("\n");
+      while (index >= 0) {
+        const line = buffer.slice(0, index);
+        buffer = buffer.slice(index + 1);
+        if (line.startsWith("PROGRESS ")) {
+          try {
+            const event = JSON.parse(line.slice("PROGRESS ".length)) as ScanProgressEvent;
+            onEvent?.({
+              stage: event.stage,
+              filesFound: event.filesFound,
+              filesScanned: event.filesScanned,
+              findings: event.findings,
+            });
+          } catch {
+            // Ignore a malformed progress line; the scan itself continues.
+          }
+        } else if (line.startsWith("REPORT ")) {
+          try {
+            report = JSON.parse(line.slice("REPORT ".length)) as ScanReport;
+          } catch {
+            // Fall through: close handler rejects when no report arrived.
+          }
+        }
+        index = buffer.indexOf("\n");
+      }
+    });
+
+    child.stderr.setEncoding("utf8");
+    child.stderr.on("data", (chunk: string) => {
+      stderrTail = (stderrTail + chunk).slice(-2000);
+    });
+
+    child.on("error", (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
+    child.on("close", () => {
+      clearTimeout(timer);
+      if (report) {
+        resolve(report);
+        return;
+      }
+      reject(new Error(stderrTail.trim().slice(-500) || "scanner child exited without a report"));
+    });
+  });
+}
+
+export async function scanPublicRepo(
+  input: string,
+  onEvent?: HostedScanListener,
+): Promise<HostedScanResult> {
   const target = normalizeRepoUrl(input);
   if (!target) {
     throw new ScanServiceError(
@@ -148,7 +274,9 @@ export async function scanPublicRepo(input: string): Promise<HostedScanResult> {
 
   try {
     const meta = await fetchRepoMeta(target.owner, target.repo);
+    onEvent?.({ stage: "metadata", repoFullName: meta.fullName });
     workdir = await mkdtemp(path.join(tmpdir(), "bumpspan-"));
+    onEvent?.({ stage: "cloning", repoFullName: meta.fullName });
 
     try {
       await execFileAsync(
@@ -191,13 +319,9 @@ export async function scanPublicRepo(input: string): Promise<HostedScanResult> {
 
     // No from/to majors here on purpose: the scanner detects the declared
     // versions from the manifests, exactly like the CLI. Hardcoding 17 to 18
-    // made every hosted report claim a React 17 upgrade.
-    const report = scan({
-      root: workdir,
-      maxFiles: MAX_FILES,
-      maxFileBytes: 512 * 1024,
-      gitMetadata: true,
-    });
+    // made every hosted report claim a React 17 upgrade. The scan itself
+    // runs in a child process and streams real progress through onEvent.
+    const report = await runScannerChild(workdir, onEvent);
 
     report.repo.root = ".";
     report.repo.name = meta.fullName;

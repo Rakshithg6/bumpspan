@@ -19,6 +19,25 @@ test("scans a React 17 app and reports the upgrade target", () => {
   assert.equal(report.repo.parseErrors, 0);
 });
 
+test("reports live progress while scanning", () => {
+  const events: Array<{ stage: string; filesFound: number; filesScanned: number; findings: number }> = [];
+  const report = scan({
+    root: fixture,
+    gitMetadata: false,
+    onProgress: (event) => events.push(event),
+  });
+
+  assert.equal(events[0]?.stage, "discovered");
+  assert.equal(events[0]?.filesFound, 10);
+  assert.equal(events[0]?.filesScanned, 0);
+
+  const last = events[events.length - 1];
+  assert.equal(last?.stage, "scanning");
+  assert.equal(last?.filesFound, 10);
+  assert.equal(last?.filesScanned, 10);
+  assert.equal(last?.findings, report.summary.findings);
+});
+
 test("ignores node_modules and reports the React dependency status", () => {
   const report = scan({ root: fixture, gitMetadata: false });
   const files = report.findings.map((finding) => finding.file);

@@ -218,6 +218,15 @@ export interface ScanReport {
   warnings: string[];
 }
 
+export type ScanProgressStage = "discovered" | "scanning";
+
+export interface ScanProgressEvent {
+  stage: ScanProgressStage;
+  filesFound: number;
+  filesScanned: number;
+  findings: number;
+}
+
 export interface ScanOptions {
   root: string;
   fromMajor?: number;
@@ -233,4 +242,6 @@ export interface ScanOptions {
   projectRules?: ProjectRule[];
   /** Avoid reading git branch/commit metadata (useful for tests). */
   gitMetadata?: boolean;
+  /** Live progress callback used by the hosted scanner. Errors are swallowed. */
+  onProgress?: (event: ScanProgressEvent) => void;
 }
