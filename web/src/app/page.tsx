@@ -63,7 +63,13 @@ export default function HomePage() {
             <span className="radar-ring h-[22rem] w-[22rem]" />
             <span className="radar-ring h-[32rem] w-[32rem]" />
             <span className="radar-ring h-[44rem] w-[44rem]" />
+            <span className="orbit-ring h-[26rem] w-[26rem]" />
           </div>
+          <span className="data-pulse bg-[#a8c4b8]" style={{ top: "16%", animationDelay: "-2s", animationDuration: "11s" }} />
+          <span className="data-pulse bg-[#d8c08a]" style={{ top: "38%", animationDelay: "-6s", animationDuration: "14s" }} />
+          <span className="data-pulse bg-[#9b9b9b]" style={{ top: "58%", animationDelay: "-4s", animationDuration: "12s" }} />
+          <span className="data-pulse bg-[#a8c4b8]" style={{ top: "78%", animationDelay: "-9s", animationDuration: "16s" }} />
+          <span className="data-pulse bg-[#a8c4b8]" style={{ top: "90%", animationDelay: "-1s", animationDuration: "10s" }} />
         </div>
 
         <div className="relative mx-auto max-w-7xl">

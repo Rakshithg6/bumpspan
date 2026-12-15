@@ -157,7 +157,15 @@ export function PipelineTrace({ rulesCount }: { rulesCount: number }) {
       className="mt-6 w-full max-w-[680px] text-left"
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="code-2 text-[#6f6f6f]">scan pipeline</span>
+        <div className="flex items-center gap-2">
+          <span className="signal-bars" aria-hidden="true">
+            <span className="signal-bar" />
+            <span className="signal-bar" />
+            <span className="signal-bar" />
+            <span className="signal-bar" />
+          </span>
+          <span className="code-2 text-[#6f6f6f]">scan pipeline</span>
+        </div>
         <span className="code-2 text-[#6f6f6f]">
           {String(displayActive + 1).padStart(2, "0")} / 04
         </span>
