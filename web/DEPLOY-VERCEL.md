@@ -13,9 +13,11 @@ Honest limits of the free setup:
   (`prisma db push` in the build command). Fine for this project; it is not
   a migrations workflow.
 
-Work through the parts in order. Parts 1-4 happen on the
-`vercel-migration` branch while Azure keeps serving `main`. Azure is
-deleted last, in Part 6.
+Status: migration completed. `main` is the production branch,
+`bumpspan.me` is live on Vercel, the Azure resource group has been
+deleted, and the Azure GitHub secret, variable, and workflow have
+been removed. The parts below are kept as the record of how the
+setup was done, in order. Azure deletion was done last, in Part 6.
 
 ## Part 1: Create the Neon database
 
@@ -38,8 +40,12 @@ You need it in Part 3. Do not screenshot the page with the string visible.
    private repo is not listed, authorize the Vercel GitHub app for it.
 3. Set **Root Directory** to `web`.
 4. Before the first deploy, set these (Part 3), then deploy.
-5. In **Settings -> Git**, set the **Production Branch** to
-   `vercel-migration` for now. After Part 6, set it back to `main`.
+5. The **Production Branch** must be `main`, the branch Vercel
+   deploys to production. Do not deploy production from a feature
+   branch. (In this migration the Vercel Git settings were not
+   available before the first production deployment, so the
+   migration branch was merged into `main` first and `main`
+   became production.)
 
 ## Part 3: Settings to set before deploying
 
@@ -100,9 +106,10 @@ the error (logs never contain your env values) and debug from there.
 
 Only after Part 5 passes:
 
-1. Merge `vercel-migration` into `main` on GitHub (the branch is the new
+1. Merge the migration branch into `main` on GitHub (`main` becomes the
    canonical code). Azure will briefly deploy code it cannot run; that is
-   expected and harmless now that the domain points at Vercel.
+   expected and harmless now that the domain points at Vercel. After the
+   merge is verified in production, delete the migration branch.
 2. In the Azure portal: **Resource groups -> `bumpspan-rg` -> Delete**,
    type the name, confirm. This deletes the web app, the App Service plan
    (`ASP-bumpspanrg-a70e`), and Application Insights together, so billing
@@ -111,7 +118,7 @@ Only after Part 5 passes:
    `AZURE_WEBAPP_PUBLISH_PROFILE` secret and the `AZURE_WEBAPP_NAME`
    variable, and remove `.github/workflows/deploy-azure.yml` in a cleanup
    commit.
-4. In Vercel Settings -> Git: set Production Branch back to `main`.
+4. Confirm the Vercel Production Branch is `main`.
 5. The GitHub repository and the Namecheap domain are unaffected by the
    Azure deletion.
 
