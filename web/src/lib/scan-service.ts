@@ -375,7 +375,36 @@ export async function scanPublicRepo(
     // runs in a child process and streams real progress through onEvent. The
     // tarball snapshot has no .git directory, so gitMetadata stays off in the
     // child and branch/commit are filled from the GitHub API values above.
-    const report = await runScannerChild(workdir, onEvent);
+    // Serverless (Vercel): run in-process via a normal traced import. The
+    // child-process entry path depends on filesystem tracing of the vendored
+    // dist plus its typescript dependency, which serverless bundles do not
+    // reliably include (ERR_MODULE_NOT_FOUND in production). The child
+    // process stays on long-running hosts (Azure, local) so a synchronous
+    // scan never blocks the web server there.
+    let report: ScanReport;
+    if (process.env.VERCEL) {
+      const scanner = await import("upgraderadar");
+      report = scanner.scan({
+        root: workdir,
+        maxFileBytes: Number.MAX_SAFE_INTEGER,
+        gitMetadata: false,
+        onProgress: (event) => {
+          onEvent?.({
+            stage: event.stage,
+            filesFound: event.filesFound,
+            filesScanned: event.filesScanned,
+            findings: event.findings,
+            breaking: event.breaking,
+            deprecation: event.deprecation,
+            behavior: event.behavior,
+            estimatedMinutes: event.estimatedMinutes,
+            effortScore: event.effortScore,
+          });
+        },
+      });
+    } else {
+      report = await runScannerChild(workdir, onEvent);
+    }
 
     report.repo.root = ".";
     report.repo.name = meta.fullName;
