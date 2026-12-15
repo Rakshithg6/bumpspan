@@ -54,7 +54,15 @@ export function ScanForm({ compact = false }: { compact?: boolean }) {
       }
       router.push(data.path);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "The repository could not be scanned.");
+      // A TypeError from fetch means the request never reached the server.
+      // Show guidance instead of the raw browser message ("Failed to fetch").
+      const message =
+        caught instanceof TypeError
+          ? "Could not reach the scanner server. If you run the site locally, check the dev server is still running, then try again."
+          : caught instanceof Error
+            ? caught.message
+            : "The repository could not be scanned.";
+      setError(message);
       setLoading(false);
     }
   }
