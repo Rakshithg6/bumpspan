@@ -1,20 +1,18 @@
-import { execFile, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { promisify } from "node:util";
+import { extract } from "tar";
 import type { ScanProgressEvent, ScanReport } from "upgraderadar";
-import { normalizeRepoUrl } from "@/lib/repo-url";
-
-const execFileAsync = promisify(execFile);
+import { normalizeRepoUrl, type RepoTarget } from "@/lib/repo-url";
 
 // The hosted scan has no coverage limits: no repository size cap, no file
 // count cap, and no per file size cap. The timeouts below are server safety
-// bounds only, set far beyond what a real clone or scan needs, so a stuck
+// bounds only, set far beyond what a real download or scan needs, so a stuck
 // process cannot hold a scan slot forever.
-const CLONE_TIMEOUT_MS = 1_800_000;
+const DOWNLOAD_TIMEOUT_MS = 1_800_000;
 const MAX_CONCURRENT = 2;
 
 let activeScans = 0;
@@ -34,6 +32,7 @@ export class ScanServiceError extends Error {
 interface GitHubRepoMeta {
   fullName: string;
   defaultBranch: string;
+  commitSha?: string;
 }
 
 async function fetchRepoMeta(
@@ -107,9 +106,29 @@ async function fetchRepoMeta(
     );
   }
 
+  // Best effort only: the tarball snapshot carries no .git directory, so the
+  // branch tip sha from the API is how the report keeps its commit label.
+  // A slow or rate limited answer here must never fail an otherwise good scan.
+  let commitSha: string | undefined;
+  try {
+    const commitResponse = await fetch(
+      `https://api.github.com/repos/${owner}/${repo}/commits/${encodeURIComponent(data.default_branch)}`,
+      { headers, cache: "no-store", signal: AbortSignal.timeout(5_000) },
+    );
+    if (commitResponse.ok) {
+      const commitData = (await commitResponse.json()) as { sha?: string };
+      if (typeof commitData.sha === "string" && commitData.sha.length > 0) {
+        commitSha = commitData.sha;
+      }
+    }
+  } catch {
+    commitSha = undefined;
+  }
+
   return {
     fullName: data.full_name ?? `${owner}/${repo}`,
     defaultBranch: data.default_branch,
+    commitSha,
   };
 }
 
@@ -148,7 +167,7 @@ const report = mod.scan({
   root: payload.root,
   maxFiles: payload.maxFiles,
   maxFileBytes: payload.maxFileBytes,
-  gitMetadata: true,
+  gitMetadata: false,
   onProgress: (event) => {
     process.stdout.write("PROGRESS " + JSON.stringify(event) + "\\n");
   },
@@ -250,6 +269,50 @@ function runScannerChild(root: string, onEvent?: HostedScanListener): Promise<Sc
   });
 }
 
+// The snapshot comes from GitHub's tarball endpoint instead of `git clone`.
+// Azure's Node container (and many minimal Node hosts) ships no git binary,
+// which made every hosted scan fail there; a tarball needs only fetch plus
+// the tar package. The archive holds one top level folder, stripped here so
+// the workdir itself becomes the repository root, exactly like a clone
+// checked out into an existing empty directory.
+async function downloadRepoSnapshot(
+  target: RepoTarget,
+  meta: GitHubRepoMeta,
+  workdir: string,
+): Promise<void> {
+  const failure = () =>
+    new ScanServiceError(
+      "The repository could not be downloaded. It may have moved, or the download took too long.",
+      502,
+      "clone_failed",
+    );
+
+  const branchPath = meta.defaultBranch.split("/").map(encodeURIComponent).join("/");
+  let response: Response;
+  try {
+    response = await fetch(
+      `https://codeload.github.com/${target.owner}/${target.repo}/tar.gz/refs/heads/${branchPath}`,
+      {
+        headers: { "User-Agent": "Bumpspan" },
+        cache: "no-store",
+        signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
+      },
+    );
+  } catch {
+    throw failure();
+  }
+
+  if (!response.ok || !response.body) {
+    throw failure();
+  }
+
+  try {
+    await extract({ input: response.body, cwd: workdir, strip: 1 });
+  } catch {
+    throw failure();
+  }
+}
+
 export async function scanPublicRepo(
   input: string,
   onEvent?: HostedScanListener,
@@ -280,53 +343,24 @@ export async function scanPublicRepo(
     workdir = await mkdtemp(path.join(tmpdir(), "bumpspan-"));
     onEvent?.({ stage: "cloning", repoFullName: meta.fullName });
 
-    try {
-      await execFileAsync(
-        "git",
-        [
-          "clone",
-          "--depth",
-          "1",
-          "--single-branch",
-          "--branch",
-          meta.defaultBranch,
-          "--no-tags",
-          `${target.url}.git`,
-          workdir,
-        ],
-        {
-          timeout: CLONE_TIMEOUT_MS,
-          maxBuffer: 64 * 1024 * 1024,
-          windowsHide: true,
-          env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
-        },
-      );
-    } catch (error) {
-      const code = (error as NodeJS.ErrnoException).code;
-      if (code === "ENOENT") {
-        throw new ScanServiceError(
-          "The hosted scanner is unavailable because git is not installed on this server. Run the CLI locally instead.",
-          503,
-          "git_missing",
-        );
-      }
-      throw new ScanServiceError(
-        "The repository could not be cloned. It may have moved, or the clone took too long.",
-        502,
-        "clone_failed",
-      );
-    }
+    await downloadRepoSnapshot(target, meta, workdir);
 
     await new Promise((resolve) => setImmediate(resolve));
 
     // No from/to majors here on purpose: the scanner detects the declared
     // versions from the manifests, exactly like the CLI. Hardcoding 17 to 18
     // made every hosted report claim a React 17 upgrade. The scan itself
-    // runs in a child process and streams real progress through onEvent.
+    // runs in a child process and streams real progress through onEvent. The
+    // tarball snapshot has no .git directory, so gitMetadata stays off in the
+    // child and branch/commit are filled from the GitHub API values above.
     const report = await runScannerChild(workdir, onEvent);
 
     report.repo.root = ".";
     report.repo.name = meta.fullName;
+    report.repo.branch = meta.defaultBranch;
+    if (meta.commitSha) {
+      report.repo.commit = meta.commitSha.slice(0, 7);
+    }
     report.repo.filesSkipped = report.repo.filesSkipped;
     if (report.repo.filesScanned === 0) {
       throw new ScanServiceError(
