@@ -189,10 +189,11 @@ export async function scanPublicRepo(input: string): Promise<HostedScanResult> {
 
     await new Promise((resolve) => setImmediate(resolve));
 
+    // No from/to majors here on purpose: the scanner detects the declared
+    // versions from the manifests, exactly like the CLI. Hardcoding 17 to 18
+    // made every hosted report claim a React 17 upgrade.
     const report = scan({
       root: workdir,
-      fromMajor: 17,
-      toMajor: 18,
       maxFiles: MAX_FILES,
       maxFileBytes: 512 * 1024,
       gitMetadata: true,
@@ -203,7 +204,7 @@ export async function scanPublicRepo(input: string): Promise<HostedScanResult> {
     report.repo.filesSkipped = report.repo.filesSkipped;
     if (report.repo.filesScanned === 0) {
       throw new ScanServiceError(
-        "The scan found no JavaScript or TypeScript source files in that repository.",
+        "The scan found no source files in any supported language in that repository.",
         422,
         "no_source",
       );

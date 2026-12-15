@@ -30,6 +30,9 @@ export default async function ReportPage(
   if (!view) notFound();
 
   const { report, meta, statuses } = view;
+  const languages = report.languages ?? [];
+  const languageNames = languages.map((language) => language.name);
+  const targets = report.targets ?? [];
 
   return (
     <main id="main-content" className="min-h-[70vh] px-6 pb-24 pt-32 sm:px-8">
@@ -44,6 +47,7 @@ export default async function ReportPage(
             <p className="code-2 mt-3 text-[#6f6f6f]">
               {report.upgrade.label ??
                 `${report.upgrade.package.charAt(0).toUpperCase()}${report.upgrade.package.slice(1)} ${report.upgrade.fromMajor ?? "?"} → ${report.upgrade.toMajor}`}
+              {languageNames.length > 0 ? ` · ${languageNames.join(" · ")}` : ""}
               {meta.commit ? ` · ${meta.commit.slice(0, 12)}` : ""}
             </p>
           </div>
@@ -83,6 +87,43 @@ export default async function ReportPage(
           </aside>
         ) : null}
 
+        {languages.length > 0 || targets.length > 0 ? (
+          <section className="mt-12 grid gap-10 lg:grid-cols-2">
+            {languages.length > 0 ? (
+              <div>
+                <h2 className="heading-4 text-[#f7f7f5]">Languages scanned</h2>
+                <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                  {languages.map((language) => (
+                    <div key={language.id} className="rounded-lg border border-[#313131] bg-[#181818] p-4">
+                      <p className="heading-6 text-[#f7f7f5]">{language.name}</p>
+                      <p className="caption-5 mt-2 text-[#6f6f6f]">
+                        {formatNumber(language.files)} {language.files === 1 ? "file" : "files"} scanned ·{" "}
+                        {formatNumber(language.findings)} {language.findings === 1 ? "finding" : "findings"}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            {targets.length > 0 ? (
+              <div>
+                <h2 className="heading-4 text-[#f7f7f5]">Upgrade targets</h2>
+                <div className="mt-6 divide-y divide-[#313131] rounded-lg border border-[#313131] bg-[#181818]">
+                  {targets.map((target) => (
+                    <div key={`${target.ecosystem}:${target.package}:${target.label}`} className="p-4">
+                      <p className="heading-6 text-[#f7f7f5]">{target.label}</p>
+                      <p className="caption-5 mt-2 text-[#6f6f6f]">
+                        {target.package} · {target.ecosystem}
+                        {target.fromVersion ? ` · ${target.fromVersion} → ${target.toVersion}` : ` · ${target.toVersion}`}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </section>
+        ) : null}
+
         <section className="mt-12">
           <div className="flex items-center justify-between">
             <h2 className="heading-4 text-[#f7f7f5]">Findings</h2>
@@ -92,7 +133,9 @@ export default async function ReportPage(
           {report.findings.length === 0 ? (
             <div className="mt-6 rounded-2xl border border-[#313131] bg-[#181818] px-6 py-12 text-center">
               <p className="heading-6 text-[#f7f7f5]">No findings</p>
-              <p className="body-6 mt-3 text-[#9b9b9b]">This report contains no migration findings.</p>
+              <p className="body-6 mt-3 text-[#9b9b9b]">
+                This report contains no migration findings. The sections above show what was scanned and which versions were checked.
+              </p>
             </div>
           ) : (
             <div className="mt-6 divide-y divide-[#313131] border-y border-[#313131]">

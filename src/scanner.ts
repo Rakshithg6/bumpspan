@@ -243,7 +243,12 @@ export function scan(options: ScanOptions): ScanReport {
       toMajor,
       fromVersion: installedOrDeclared(packageRoot, packageInfo),
       toVersion: `${toMajor}.x`,
-      label: fromMajor === undefined ? `React ${toMajor}` : `React ${fromMajor} → ${toMajor}`,
+      label:
+        fromMajor === undefined
+          ? `React ${toMajor}`
+          : fromMajor >= toMajor
+            ? `React ${fromMajor} (already current)`
+            : `React ${fromMajor} → ${toMajor}`,
     };
   } else if (curatedTargets[0] !== undefined) {
     primary = curatedTargets[0];
