@@ -10,9 +10,11 @@ import { normalizeRepoUrl } from "@/lib/repo-url";
 
 const execFileAsync = promisify(execFile);
 
-const MAX_REPO_KB = 300_000;
-const MAX_FILES = 3_000;
-const CLONE_TIMEOUT_MS = 120_000;
+// The hosted scan has no coverage limits: no repository size cap, no file
+// count cap, and no per file size cap. The timeouts below are server safety
+// bounds only, set far beyond what a real clone or scan needs, so a stuck
+// process cannot hold a scan slot forever.
+const CLONE_TIMEOUT_MS = 1_800_000;
 const MAX_CONCURRENT = 2;
 
 let activeScans = 0;
@@ -32,7 +34,6 @@ export class ScanServiceError extends Error {
 interface GitHubRepoMeta {
   fullName: string;
   defaultBranch: string;
-  sizeKb: number;
 }
 
 async function fetchRepoMeta(
@@ -88,7 +89,6 @@ async function fetchRepoMeta(
   const data = (await response.json()) as {
     full_name?: string;
     default_branch?: string;
-    size?: number;
     private?: boolean;
   };
 
@@ -97,13 +97,6 @@ async function fetchRepoMeta(
       "That repository is private. The hosted scan only reads public repositories.",
       400,
       "repo_private",
-    );
-  }
-  if ((data.size ?? 0) > MAX_REPO_KB) {
-    throw new ScanServiceError(
-      "That repository is too large for the hosted scan. Run the CLI locally to scan it without a limit.",
-      413,
-      "repo_too_large",
     );
   }
   if (!data.default_branch) {
@@ -117,7 +110,6 @@ async function fetchRepoMeta(
   return {
     fullName: data.full_name ?? `${owner}/${repo}`,
     defaultBranch: data.default_branch,
-    sizeKb: data.size ?? 0,
   };
 }
 
@@ -143,7 +135,7 @@ export interface HostedScanEvent {
 
 export type HostedScanListener = (event: HostedScanEvent) => void;
 
-const SCAN_CHILD_TIMEOUT_MS = 600_000;
+const SCAN_CHILD_TIMEOUT_MS = 3_600_000;
 
 // The scanner runs in a child process so its synchronous loop never blocks
 // the web server. Progress arrives as NDJSON lines on stdout; the final
@@ -188,8 +180,8 @@ function runScannerChild(root: string, onEvent?: HostedScanListener): Promise<Sc
         BUMPSPAN_SCAN_ENTRY: pathToFileURL(entry).href,
         BUMPSPAN_SCAN_PAYLOAD: JSON.stringify({
           root,
-          maxFiles: MAX_FILES,
-          maxFileBytes: 512 * 1024,
+          // No file count or file size limits on the hosted scan.
+          maxFileBytes: Number.MAX_SAFE_INTEGER,
         }),
       },
       stdio: ["ignore", "pipe", "pipe"],
@@ -304,7 +296,7 @@ export async function scanPublicRepo(
         ],
         {
           timeout: CLONE_TIMEOUT_MS,
-          maxBuffer: 16 * 1024 * 1024,
+          maxBuffer: 64 * 1024 * 1024,
           windowsHide: true,
           env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
         },

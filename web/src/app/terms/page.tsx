@@ -25,7 +25,7 @@ export default function TermsPage() {
         </section>
         <section>
           <h2 className="heading-6 text-[#f7f7f5]">Availability</h2>
-          <p className="mt-3">Local previews and hosted demo limits can change. Validate important migrations in your own test environment before deployment.</p>
+          <p className="mt-3">Local previews and the hosted demo can change. Validate important migrations in your own test environment before deployment.</p>
         </section>
       </div>
     </main>

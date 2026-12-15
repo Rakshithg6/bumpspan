@@ -46,7 +46,7 @@ const questions = [
   ["Does the hosted scan support private repositories?", "Not in this preview. The hosted demo reads public GitHub repositories only. Use the CLI to scan local or private source without uploading it."],
   ["Is the report the same as the CLI output?", "Yes. The website and GitHub Action consume the scanner's ScanReport JSON contract."],
   ["Does Bumpspan store source code?", "The hosted scan creates a temporary checkout, scans it, and removes it after the report is produced."],
-  ["How many files can the hosted scan read?", "The hosted demo stops at 3,000 source files and reports the limit in the scan warnings."],
+  ["Is there a file limit on the hosted scan?", "No. The hosted scan reads every supported source file in the repository, the same as the CLI. Very large repositories take longer, and the live progress shows where the scan is up to."],
   ["Can I upload JSON instead?", "Yes. Reports created from the CLI JSON contract can be posted to the report API and opened in the report explorer."],
   ["Does it perform automatic fixes?", "It identifies autofixable findings where supported and shows manual fixes for every rule. It does not rewrite your source during a hosted scan."],
   ["Which upgrades does it target?", "The live library covers React 17 to 18 plus Django, Pydantic, NumPy, Flask, SQLAlchemy, Express, Spring Boot, Rails, PHP 8, Rust, and Go upgrade paths. Every ecosystem shares the same report contract."],
