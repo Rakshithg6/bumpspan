@@ -6,6 +6,12 @@ const projectRoot = path.resolve();
 const nextConfig: NextConfig = {
   turbopack: { root: projectRoot },
   outputFileTracingRoot: projectRoot,
+  // The hosted scanner spawns the vendored scanner by filesystem path, which
+  // tracing cannot see statically. Include its dist in the API routes so
+  // serverless bundles (Vercel) carry the files the child process imports.
+  outputFileTracingIncludes: {
+    "/api/*": ["./vendor/upgraderadar/dist/**/*"],
+  },
   serverExternalPackages: ["@prisma/client", "prisma", "upgraderadar", "typescript"],
   experimental: {
     serverActions: {

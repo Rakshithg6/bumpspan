@@ -11,6 +11,9 @@ import { scanPublicRepo, ScanServiceError } from "@/lib/scan-service";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+// Serverless hosts (Vercel Hobby) cap a function at 300s; ask for the full
+// budget so medium repositories can finish instead of dying at a default.
+export const maxDuration = 300;
 
 // Server-sent events version of POST /api/scans. The browser opens this
 // stream and receives real scan progress (metadata, cloning, files found,

@@ -1,13 +1,13 @@
 // Bumpspan data model.
-// SQLite is the zero setup default. Every field uses portable types, so the
-// same schema can move to PostgreSQL by changing the datasource provider.
+// PostgreSQL is the hosted default (Neon free tier). Every field uses
+// portable types; DATABASE_URL is a PostgreSQL connection string.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

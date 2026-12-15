@@ -7,6 +7,9 @@ import { clientKey, rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+// Serverless hosts (Vercel Hobby) cap a function at 300s; ask for the full
+// budget so medium repositories can finish instead of dying at a default.
+export const maxDuration = 300;
 
 const inputSchema = z.object({ url: z.string().min(1).max(300) });
 

@@ -12,7 +12,11 @@ import { normalizeRepoUrl, type RepoTarget } from "@/lib/repo-url";
 // count cap, and no per file size cap. The timeouts below are server safety
 // bounds only, set far beyond what a real download or scan needs, so a stuck
 // process cannot hold a scan slot forever.
-const DOWNLOAD_TIMEOUT_MS = 1_800_000;
+// On serverless hosts (Vercel) the platform kills the whole invocation at
+// the route maxDuration (300s), so the download budget stays inside that: a
+// too large repository then fails with a download error instead of being
+// cut off mid stream by the platform.
+const DOWNLOAD_TIMEOUT_MS = process.env.VERCEL ? 240_000 : 1_800_000;
 const MAX_CONCURRENT = 2;
 
 let activeScans = 0;
@@ -154,7 +158,9 @@ export interface HostedScanEvent {
 
 export type HostedScanListener = (event: HostedScanEvent) => void;
 
-const SCAN_CHILD_TIMEOUT_MS = 3_600_000;
+// Same serverless budget as the download above: the child must end before
+// the platform ends the invocation, so the timeout path can report honestly.
+const SCAN_CHILD_TIMEOUT_MS = process.env.VERCEL ? 270_000 : 3_600_000;
 
 // The scanner runs in a child process so its synchronous loop never blocks
 // the web server. Progress arrives as NDJSON lines on stdout; the final
@@ -179,9 +185,13 @@ function scannerEntryPath(): string {
   const candidates = [
     path.join(process.cwd(), "vendor", "upgraderadar", "dist", "index.js"),
     path.join(process.cwd(), "web", "vendor", "upgraderadar", "dist", "index.js"),
+    // Serverless output tracing places external packages under node_modules.
+    path.join(process.cwd(), "node_modules", "upgraderadar", "dist", "index.js"),
   ];
   for (const candidate of candidates) {
-    if (existsSync(candidate)) return candidate;
+    // Tracing stays out of this runtime path; next.config includes the
+    // vendored scanner dist in the API routes explicitly.
+    if (existsSync(/*turbopackIgnore: true*/ candidate)) return candidate;
   }
   throw new ScanServiceError(
     "The hosted scanner is unavailable on this server. Run the CLI locally instead.",
@@ -210,7 +220,9 @@ function runScannerChild(root: string, onEvent?: HostedScanListener): Promise<Sc
     let buffer = "";
     let report: ScanReport | null = null;
     let stderrTail = "";
+    let timedOut = false;
     const timer = setTimeout(() => {
+      timedOut = true;
       child.kill();
     }, SCAN_CHILD_TIMEOUT_MS);
 
@@ -262,6 +274,16 @@ function runScannerChild(root: string, onEvent?: HostedScanListener): Promise<Sc
       clearTimeout(timer);
       if (report) {
         resolve(report);
+        return;
+      }
+      if (timedOut) {
+        reject(
+          new ScanServiceError(
+            "This repository is too large for the hosted scanner's time limit. Run the CLI locally for a complete scan of it.",
+            422,
+            "scan_timeout",
+          ),
+        );
         return;
       }
       reject(new Error(stderrTail.trim().slice(-500) || "scanner child exited without a report"));
