@@ -14,7 +14,7 @@ export const navItems = [
   { href: "/rules", label: "Rules" },
   { href: "/r/demo", label: "Sample report" },
   { href: "/docs", label: "Docs" },
-  { href: "/dashboard", label: "Dashboard" },
+  { href: "/", label: "Home" },
 ] as const;
 
 export const demoSlug = "demo";

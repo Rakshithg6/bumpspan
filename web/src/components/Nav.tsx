@@ -52,10 +52,10 @@ export function Nav() {
           ))}
         </div>
         <Link
-          href="/dashboard"
+          href="/#scan"
           className="group hidden h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#f7f7f5] px-3 text-[#000000] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] md:flex"
         >
-          <span className="button-sm">Open dashboard</span>
+          <span className="button-sm">Scan a repository</span>
           <ArrowRightIcon
             size={16}
             weight="regular"
@@ -110,10 +110,10 @@ export function Nav() {
             ))}
           </div>
           <Link
-            href="/dashboard"
+            href="/#scan"
             className="button-md mt-auto flex h-12 items-center justify-center gap-2 rounded-lg bg-[#f7f7f5] text-[#000000]"
           >
-            Open dashboard
+            Scan a repository
             <ArrowRightIcon size={18} aria-hidden="true" />
           </Link>
         </div>

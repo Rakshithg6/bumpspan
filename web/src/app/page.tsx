@@ -56,7 +56,7 @@ const questions = [
 export default function HomePage() {
   return (
     <main id="main-content">
-      <section className="relative overflow-hidden px-6 pb-12 pt-24 sm:px-8 sm:pb-16 sm:pt-32">
+      <section id="scan" className="relative overflow-hidden px-6 pb-12 pt-24 sm:px-8 sm:pb-16 sm:pt-32">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="hero-grid absolute inset-0" />
           <div className="absolute left-1/2 top-[19rem] -translate-x-1/2">

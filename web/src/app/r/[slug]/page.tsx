@@ -39,7 +39,7 @@ export default async function ReportPage(
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-6 border-b border-[#313131] pb-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <Link href="/dashboard" className="caption-4 text-[#9b9b9b] transition-colors duration-300 hover:text-[#f7f7f5]">
+            <Link href="/" className="caption-4 text-[#9b9b9b] transition-colors duration-300 hover:text-[#f7f7f5]">
               ← Dashboard
             </Link>
             <p className="caption-3 mt-6 text-[#9b9b9b]">Upgrade report</p>
