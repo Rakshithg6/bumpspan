@@ -8,6 +8,7 @@ interface LiveScanProgress {
   filesFound?: number;
   filesScanned?: number;
   findings?: number;
+  breaking?: number;
   elapsedMs?: number;
 }
 
@@ -130,7 +131,10 @@ export function PipelineTrace({ rulesCount }: { rulesCount: number }) {
         },
         {
           label: "Match",
-          detail: `${live.findings ?? 0} findings so far`,
+          detail:
+            live.breaking !== undefined
+              ? `${live.findings ?? 0} findings · ${live.breaking} breaking so far`
+              : `${live.findings ?? 0} findings so far`,
           color: "#f0a8a0",
           log: "matching the rule library",
         },

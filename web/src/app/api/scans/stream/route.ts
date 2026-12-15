@@ -55,11 +55,27 @@ export async function GET(request: Request) {
           visitorId: user ? null : visitorId,
           repoFullName: result.repoFullName,
         });
+        const report = result.report;
         send({
           stage: "done",
           repoFullName: result.repoFullName,
           slug: saved.slug,
           path: `/r/${saved.slug}`,
+          commit: report.repo.commit,
+          filesFound: report.repo.filesScanned,
+          filesScanned: report.repo.filesScanned,
+          findings: report.summary.findings,
+          breaking: report.summary.breaking,
+          deprecation: report.summary.deprecation,
+          behavior: report.summary.behavior,
+          estimatedMinutes: report.summary.estimatedMinutes,
+          effortScore: report.summary.effortScore,
+          topFindings: report.findings.slice(0, 3).map((finding) => ({
+            severity: finding.severity,
+            file: finding.file,
+            line: finding.line,
+            title: finding.ruleTitle,
+          })),
         });
       } catch (error) {
         if (error instanceof ScanServiceError) {

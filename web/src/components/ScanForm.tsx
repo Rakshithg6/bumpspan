@@ -12,9 +12,21 @@ interface ScanProgress {
   filesFound?: number;
   filesScanned?: number;
   findings?: number;
+  breaking?: number;
+  deprecation?: number;
+  behavior?: number;
+  estimatedMinutes?: number;
+  effortScore?: number;
+  commit?: string;
   slug?: string;
   path?: string;
   message?: string;
+  topFindings?: Array<{
+    severity: string;
+    file: string;
+    line: number;
+    title: string;
+  }>;
 }
 
 export function ScanForm({ compact = false }: { compact?: boolean }) {
@@ -25,6 +37,15 @@ export function ScanForm({ compact = false }: { compact?: boolean }) {
   const [progress, setProgress] = useState<ScanProgress | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
   const startedAtRef = useRef(0);
+  const navigationTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (navigationTimerRef.current !== null) {
+        window.clearTimeout(navigationTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!loading) return;
@@ -34,9 +55,10 @@ export function ScanForm({ compact = false }: { compact?: boolean }) {
     return () => window.clearInterval(interval);
   }, [loading]);
 
-  // Mirror live progress to the pipeline trace on the same page, if present.
+  // Mirror live progress to the pipeline trace and terminal panel on the
+  // same page, if present.
   useEffect(() => {
-    if (!loading && progress?.stage !== "done") return;
+    if (!loading && progress?.stage !== "done" && progress?.stage !== "error") return;
     window.dispatchEvent(
       new CustomEvent("bumpspan:scan-progress", {
         detail: { ...(progress ?? { stage: "metadata" as ScanStage }), elapsedMs },
@@ -53,9 +75,19 @@ export function ScanForm({ compact = false }: { compact?: boolean }) {
       return;
     }
 
+    if (navigationTimerRef.current !== null) {
+      window.clearTimeout(navigationTimerRef.current);
+      navigationTimerRef.current = null;
+    }
+
     startedAtRef.current = Date.now();
     setElapsedMs(0);
-    setProgress({ stage: "metadata" });
+    const repoHint = url
+      .trim()
+      .replace(/^https?:\/\/github\.com\//i, "")
+      .replace(/\/$/, "")
+      .replace(/\.git$/, "");
+    setProgress({ stage: "metadata", repoFullName: repoHint || undefined });
     setLoading(true);
 
     const source = new EventSource(
@@ -74,8 +106,14 @@ export function ScanForm({ compact = false }: { compact?: boolean }) {
       if (data.stage === "done" && data.path) {
         finished = true;
         source.close();
-        setLoading(false);
-        router.push(data.path);
+        // Hold the completed state briefly so the live pipeline and
+        // terminal panel show the final numbers before the report opens.
+        const path = data.path;
+        navigationTimerRef.current = window.setTimeout(() => {
+          navigationTimerRef.current = null;
+          setLoading(false);
+          router.push(path);
+        }, 1400);
       } else if (data.stage === "error") {
         finished = true;
         source.close();
@@ -89,9 +127,22 @@ export function ScanForm({ compact = false }: { compact?: boolean }) {
       if (!finished) {
         // The stream never connected or dropped mid scan. Show guidance
         // instead of the raw browser message ("Failed to fetch").
-        setError(
-          "Could not reach the scanner server. If you run the site locally, check the dev server is still running, then try again.",
-        );
+        const message =
+          "Could not reach the scanner server. If you run the site locally, check the dev server is still running, then try again.";
+        setProgress((current) => ({
+          stage: "error",
+          repoFullName: current?.repoFullName,
+          filesFound: current?.filesFound,
+          filesScanned: current?.filesScanned,
+          findings: current?.findings,
+          breaking: current?.breaking,
+          deprecation: current?.deprecation,
+          behavior: current?.behavior,
+          estimatedMinutes: current?.estimatedMinutes,
+          effortScore: current?.effortScore,
+          message,
+        }));
+        setError(message);
         setLoading(false);
       }
     };
@@ -109,7 +160,7 @@ export function ScanForm({ compact = false }: { compact?: boolean }) {
       case "scanning":
         return `Scanning ${progress.filesScanned ?? 0} of ${progress.filesFound ?? 0} files · ${progress.findings ?? 0} findings so far`;
       case "done":
-        return "Writing the report";
+        return "Scan complete";
       default:
         return progress.repoFullName
           ? `Fetching metadata for ${progress.repoFullName}`

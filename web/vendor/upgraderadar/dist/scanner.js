@@ -4,7 +4,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import ts from "typescript";
 import { buildImportIndex } from "./imports.js";
-import { buildFileSummaries, summarize } from "./effort.js";
+import { buildFileSummaries, effortScore, estimatedMinutes, summarize } from "./effort.js";
 import { discoverPackageInfo, majorOf, projectName, readInstalledVersion, } from "./project.js";
 import { fileRules, projectRules } from "./rules/index.js";
 import { codeFor, snippetFor, spanOf } from "./ast.js";
@@ -66,20 +66,30 @@ export function scan(options) {
     const warnings = [];
     const listed = listSourceFiles(root, options, warnings);
     const inventory = buildInventory(root, listed.manifests);
-    const emitProgress = (event) => {
+    const findings = [];
+    const seenIds = new Set();
+    let breakingCount = 0;
+    let deprecationCount = 0;
+    let behaviorCount = 0;
+    const emitProgress = (stage, filesScanned) => {
         try {
-            options.onProgress?.(event);
+            options.onProgress?.({
+                stage,
+                filesFound: listed.files.length,
+                filesScanned,
+                findings: findings.length,
+                breaking: breakingCount,
+                deprecation: deprecationCount,
+                behavior: behaviorCount,
+                estimatedMinutes: estimatedMinutes(findings),
+                effortScore: effortScore(findings),
+            });
         }
         catch {
             // Progress reporting must never break a scan.
         }
     };
-    emitProgress({
-        stage: "discovered",
-        filesFound: listed.files.length,
-        filesScanned: 0,
-        findings: 0,
-    });
+    emitProgress("discovered", 0);
     if (!packageInfo && inventory.manifests.length === 0) {
         warnings.push("No dependency manifest was found; this is a source only scan and version gated rules stay off.");
     }
@@ -91,8 +101,6 @@ export function scan(options) {
             warnings.push(`package.json declares React ${fromMajor}; the React rules target 17 to 18, so treat those findings as best effort.`);
         }
     }
-    const findings = [];
-    const seenIds = new Set();
     const filesByExtension = new Map();
     const findingsByLanguage = new Map();
     let parseErrors = 0;
@@ -102,6 +110,12 @@ export function scan(options) {
             return;
         seenIds.add(finding.id);
         findings.push(finding);
+        if (finding.severity === "breaking")
+            breakingCount += 1;
+        else if (finding.severity === "deprecation")
+            deprecationCount += 1;
+        else
+            behaviorCount += 1;
         if (finding.language) {
             findingsByLanguage.set(finding.language, (findingsByLanguage.get(finding.language) ?? 0) + 1);
         }
@@ -115,12 +129,7 @@ export function scan(options) {
         filesByExtension.set(extension, (filesByExtension.get(extension) ?? 0) + 1);
         processedFiles += 1;
         if (processedFiles % 100 === 0) {
-            emitProgress({
-                stage: "scanning",
-                filesFound: listed.files.length,
-                filesScanned: processedFiles,
-                findings: findings.length,
-            });
+            emitProgress("scanning", processedFiles);
         }
         let text;
         try {
@@ -178,12 +187,7 @@ export function scan(options) {
         addFinding(finding);
     }
     if (listed.files.length > 0) {
-        emitProgress({
-            stage: "scanning",
-            filesFound: listed.files.length,
-            filesScanned: processedFiles,
-            findings: findings.length,
-        });
+        emitProgress("scanning", processedFiles);
     }
     const severityOrder = { breaking: 0, deprecation: 1, behavior: 2 };
     findings.sort((a, b) => severityOrder[a.severity] - severityOrder[b.severity] ||

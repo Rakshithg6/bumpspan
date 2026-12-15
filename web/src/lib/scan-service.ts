@@ -134,6 +134,11 @@ export interface HostedScanEvent {
   filesFound?: number;
   filesScanned?: number;
   findings?: number;
+  breaking?: number;
+  deprecation?: number;
+  behavior?: number;
+  estimatedMinutes?: number;
+  effortScore?: number;
 }
 
 export type HostedScanListener = (event: HostedScanEvent) => void;
@@ -213,6 +218,11 @@ function runScannerChild(root: string, onEvent?: HostedScanListener): Promise<Sc
               filesFound: event.filesFound,
               filesScanned: event.filesScanned,
               findings: event.findings,
+              breaking: event.breaking,
+              deprecation: event.deprecation,
+              behavior: event.behavior,
+              estimatedMinutes: event.estimatedMinutes,
+              effortScore: event.effortScore,
             });
           } catch {
             // Ignore a malformed progress line; the scan itself continues.

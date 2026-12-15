@@ -4,7 +4,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import ts from "typescript";
 import { buildImportIndex } from "./imports.js";
-import { buildFileSummaries, summarize } from "./effort.js";
+import { buildFileSummaries, effortScore, estimatedMinutes, summarize } from "./effort.js";
 import {
   discoverPackageInfo,
   majorOf,
@@ -106,19 +106,30 @@ export function scan(options: ScanOptions): ScanReport {
   const listed = listSourceFiles(root, options, warnings);
   const inventory = buildInventory(root, listed.manifests);
 
-  const emitProgress = (event: ScanProgressEvent) => {
+  const findings: Finding[] = [];
+  const seenIds = new Set<string>();
+  let breakingCount = 0;
+  let deprecationCount = 0;
+  let behaviorCount = 0;
+
+  const emitProgress = (stage: ScanProgressEvent["stage"], filesScanned: number) => {
     try {
-      options.onProgress?.(event);
+      options.onProgress?.({
+        stage,
+        filesFound: listed.files.length,
+        filesScanned,
+        findings: findings.length,
+        breaking: breakingCount,
+        deprecation: deprecationCount,
+        behavior: behaviorCount,
+        estimatedMinutes: estimatedMinutes(findings),
+        effortScore: effortScore(findings),
+      });
     } catch {
       // Progress reporting must never break a scan.
     }
   };
-  emitProgress({
-    stage: "discovered",
-    filesFound: listed.files.length,
-    filesScanned: 0,
-    findings: 0,
-  });
+  emitProgress("discovered", 0);
 
   if (!packageInfo && inventory.manifests.length === 0) {
     warnings.push("No dependency manifest was found; this is a source only scan and version gated rules stay off.");
@@ -134,8 +145,6 @@ export function scan(options: ScanOptions): ScanReport {
     }
   }
 
-  const findings: Finding[] = [];
-  const seenIds = new Set<string>();
   const filesByExtension = new Map<string, number>();
   const findingsByLanguage = new Map<string, number>();
   let parseErrors = 0;
@@ -145,6 +154,9 @@ export function scan(options: ScanOptions): ScanReport {
     if (seenIds.has(finding.id)) return;
     seenIds.add(finding.id);
     findings.push(finding);
+    if (finding.severity === "breaking") breakingCount += 1;
+    else if (finding.severity === "deprecation") deprecationCount += 1;
+    else behaviorCount += 1;
     if (finding.language) {
       findingsByLanguage.set(finding.language, (findingsByLanguage.get(finding.language) ?? 0) + 1);
     }
@@ -160,12 +172,7 @@ export function scan(options: ScanOptions): ScanReport {
 
     processedFiles += 1;
     if (processedFiles % 100 === 0) {
-      emitProgress({
-        stage: "scanning",
-        filesFound: listed.files.length,
-        filesScanned: processedFiles,
-        findings: findings.length,
-      });
+      emitProgress("scanning", processedFiles);
     }
 
     let text: string;
@@ -234,12 +241,7 @@ export function scan(options: ScanOptions): ScanReport {
   }
 
   if (listed.files.length > 0) {
-    emitProgress({
-      stage: "scanning",
-      filesFound: listed.files.length,
-      filesScanned: processedFiles,
-      findings: findings.length,
-    });
+    emitProgress("scanning", processedFiles);
   }
 
   const severityOrder: Record<Severity, number> = { breaking: 0, deprecation: 1, behavior: 2 };

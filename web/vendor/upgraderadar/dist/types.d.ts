@@ -203,6 +203,11 @@ export interface ScanProgressEvent {
     filesFound: number;
     filesScanned: number;
     findings: number;
+    breaking: number;
+    deprecation: number;
+    behavior: number;
+    estimatedMinutes: number;
+    effortScore: number;
 }
 export interface ScanOptions {
     root: string;

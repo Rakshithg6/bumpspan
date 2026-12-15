@@ -1,34 +1,10 @@
 import { ScanForm } from "@/components/ScanForm";
 import { Reveal } from "@/components/Reveal";
 import { TaglineReveal } from "@/components/TaglineReveal";
-import { CountUp } from "@/components/CountUp";
+import { TerminalPanel } from "@/components/TerminalPanel";
 import { PipelineTrace } from "@/components/PipelineTrace";
 import { TypeLine } from "@/components/TypeLine";
 import { ruleCount } from "@/lib/rules";
-
-const findings = [
-  {
-    severity: "Breaking",
-    color: "text-[#f0a8a0]",
-    file: "examples/create-react-app/src/index.js",
-    line: "8",
-    title: "ReactDOM.render is replaced by createRoot",
-  },
-  {
-    severity: "Breaking",
-    color: "text-[#f0a8a0]",
-    file: "examples/ssr/client.js",
-    line: "24",
-    title: "ReactDOM.hydrate is replaced by hydrateRoot",
-  },
-  {
-    severity: "Deprecation",
-    color: "text-[#d8c08a]",
-    file: "docs/src/pages/components/autocomplete/Virtualize.tsx",
-    line: "59",
-    title: "Deprecated React type reference",
-  },
-];
 
 const benefits = [
   {
@@ -115,81 +91,7 @@ export default function HomePage() {
           </div>
 
           <Reveal className="mx-auto mt-6 max-w-6xl sm:mt-8">
-            <div className="relative overflow-hidden rounded-2xl border border-[#313131] bg-[#181818] transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#6f6f6f]">
-              <span className="scan-sweep" aria-hidden="true" />
-              <div className="flex items-center justify-between border-b border-[#313131] px-4 py-3 sm:px-6">
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex shrink-0 gap-1.5" aria-hidden="true">
-                    <span className="h-2 w-2 rounded-full bg-[#313131]" />
-                    <span className="h-2 w-2 rounded-full bg-[#313131]" />
-                    <span className="h-2 w-2 rounded-full bg-[#313131]" />
-                  </div>
-                  <span className="code-2 truncate text-[#9b9b9b]">mui/material-ui @ v5.0.0</span>
-                </div>
-                <span className="ml-4 flex shrink-0 items-center gap-2 caption-5 text-[#6f6f6f]">
-                  <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-[#a8c4b8]" aria-hidden="true" />
-                  <span className="hidden sm:inline">Scan complete</span>
-                  <span className="caret hidden h-3 sm:inline-block" aria-hidden="true" />
-                </span>
-              </div>
-
-              <div className="grid lg:grid-cols-[1fr_280px]">
-                <div className="border-b border-[#313131] lg:border-b-0 lg:border-r">
-                  <div className="grid grid-cols-2 border-b border-[#313131] sm:grid-cols-4">
-                    {[
-                      [21870, "", "files scanned"],
-                      [54, "", "findings"],
-                      [19, "", "breaking"],
-                      [52, "s", "scan time"],
-                    ].map(([value, suffix, label]) => (
-                      <div key={String(label)} className="border-r border-[#313131] px-4 py-4 last:border-r-0 [&:nth-child(2)]:border-r-0 sm:[&:nth-child(2)]:border-r sm:last:border-r-0">
-                        <p className="heading-5 text-[#f7f7f5]">
-                          <CountUp value={Number(value)} suffix={String(suffix)} />
-                        </p>
-                        <p className="caption-5 mt-1 text-[#6f6f6f]">{String(label)}</p>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="divide-y divide-[#313131]">
-                    {findings.map((finding) => (
-                      <div key={finding.file} className="scan-row grid gap-2 px-4 py-3 transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:opacity-80 sm:grid-cols-[1fr_auto] sm:px-6">
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className={`caption-4 shrink-0 ${finding.color}`}>{finding.severity}</span>
-                            <span className="code-2 truncate text-[#6f6f6f]">{finding.file}:{finding.line}</span>
-                          </div>
-                          <p className="body-5 mt-1 truncate text-[#f7f7f5]">{finding.title}</p>
-                        </div>
-                        <span className="hidden self-center caption-5 text-[#6f6f6f] sm:block" aria-hidden="true">→</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="p-4 sm:p-6">
-                  <p className="caption-5 text-[#6f6f6f]">Estimated effort</p>
-                  <p className="heading-3 mt-2 text-[#f7f7f5]">23 hr</p>
-                  <p className="caption-4 mt-1 text-[#9b9b9b]">1,380 minutes</p>
-                  <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#313131]">
-                    <div className="risk-fill h-full w-[191px] max-w-full rounded-full bg-[#f7f7f5]" />
-                  </div>
-                  <div className="mt-3 flex justify-between caption-5 text-[#6f6f6f]">
-                    <span>Risk 191</span>
-                    <span>/ 1000</span>
-                  </div>
-                  <div className="mt-4 grid grid-cols-2 gap-3 border-t border-[#313131] pt-4">
-                    <div>
-                      <p className="title-4 text-[#d8c08a]">31</p>
-                      <p className="caption-5 text-[#6f6f6f]">deprecations</p>
-                    </div>
-                    <div>
-                      <p className="title-4 text-[#a8c4b8]">4</p>
-                      <p className="caption-5 text-[#6f6f6f]">behavior</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <TerminalPanel />
           </Reveal>
 
           <div className="mx-auto mt-6 flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-2 caption-5 text-[#6f6f6f]">
